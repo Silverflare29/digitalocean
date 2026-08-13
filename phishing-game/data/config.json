@@ -76,15 +76,15 @@
     "_comment": "Admin dashboard access configuration.",
 
     "_comment_dashboardPath": "The secret URI path to access the admin dashboard. Change this to something unique and hard to guess. Include the leading slash.",
-    "dashboardPath": "/xK9mQ2pL7nR4wT8v",
+    "dashboardPath": "/aaronjoshuagelig112233",
 
     "_comment_loginUsername": "Admin dashboard username.",
     "loginUsername": "admin",
 
     "_comment_loginPassword": "Admin dashboard password. CHANGE THIS before deploying!",
-    "loginPassword": "Ch4ng3M3N0w!",
+    "loginPassword": "pa@@word",
 
     "_comment_sessionSecret": "Secret key for session signing. CHANGE THIS to a long random string before deploying!",
-    "sessionSecret": "REPLACE_WITH_LONG_RANDOM_STRING_BEFORE_DEPLOY"
+    "sessionSecret": "cd2291f3946bbc354b04ab6477b28a1faf16593466a87b4c2d61de67761ee23d"
   }
 }
