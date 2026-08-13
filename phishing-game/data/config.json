@@ -6,7 +6,7 @@
     "name": "CanIKonek?",
 
     "_comment_tagline": "Subtitle shown under the site name on the main page.",
-    "tagline": "Claim your exclusive reward now! 💗",
+    "tagline": "Answer the question to win!",
 
     "_comment_personImage": "Path (relative to /public/assets/) for the mystery person image revealed after closing the popup. Change this to any image file you upload to public/assets/.",
     "personImage": "/assets/person.jpg",
@@ -15,7 +15,7 @@
     "personAlt": "Who is this mysterious person? 🤔",
 
     "_comment_revealCaption": "Text shown above the person image after the popup is closed.",
-    "revealCaption": "🎉 You closed the ad! Now... do you recognize this person?"
+    "revealCaption": "Nice job figuring out the phishing! Now... do you recognize this person?"
   },
 
   "popup": {
@@ -44,19 +44,19 @@
     "namePlaceholder": "Your full name...",
 
     "_comment_startButtonLabel": "Label on the 'Start Game' button (make it suspicious).",
-    "startButtonLabel": "🎁 CLAIM MY FREE GIFT NOW",
+    "startButtonLabel": "HAVE YOUR PRIZE HERE!",
 
     "_comment_submitButtonLabel": "Label on the per-question submit button.",
-    "submitButtonLabel": "Submit Answer ✓",
+    "submitButtonLabel": "Submit Here!",
 
     "_comment_correctFeedback": "Message shown after every answer submission (always shown regardless of answer).",
-    "correctFeedback": "✅ You got it right! Keep going!",
+    "correctFeedback": "✅ Correct! A couple more",
 
     "_comment_feedbackDuration": "How long (ms) to show the 'correct' feedback before moving to next question.",
-    "feedbackDuration": 1200,
+    "feedbackDuration": 3000,
 
     "_comment_finalMessage": "Message shown after all quiz questions are answered.",
-    "finalMessage": "🎊 You completed all challenges! Your reward is being processed... Please wait.",
+    "finalMessage": "You have completed all trivias. Wait for your name to be called.",
 
     "_comment_questionsFile": "Path (relative to /data/) of the JSON file containing quiz questions.",
     "questionsFile": "questions.json"

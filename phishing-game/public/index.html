@@ -525,10 +525,10 @@
   <div id="main-page">
     <header id="site-header">
       <h1 id="site-name">vv3</h1>
-      <p  id="site-tagline">Claim your exclusive reward now!</p>
+      <p  id="site-tagline">Play and win now!</p>
     </header>
     <section id="reveal-section" role="main">
-      <div id="reveal-caption">🎉 You closed the ad! Now... do you recognize this person?</div>
+      <div id="reveal-caption">Nice job figuring out the phishing! Now... do you recognize this person?</div>
       <img id="person-img" src="" alt="" />
       <div id="person-alt"></div>
     </section>
@@ -625,16 +625,8 @@
 
           <p class="ibm-subtitle" id="quiz-greeting"></p>
 
-          <!-- Progress -->
-          <div class="ibm-progress-wrap">
-            <span id="progress-label" style="white-space:nowrap;">Step 1 of ?</span>
-            <div class="ibm-progress-track">
-              <div class="ibm-progress-fill" id="quiz-progress-bar"></div>
-            </div>
-          </div>
-
           <!-- Step label above question -->
-          <p class="ibm-step-label" id="step-label">Verification Step 1</p>
+          <p class="ibm-step-label" id="step-label">Question 1</p>
 
           <!-- Question card — white panel with blue left border -->
           <div class="ibm-question-card">
@@ -844,7 +836,15 @@
 
         State.playerName = name;
 
-        // ✦ This is the "got phished" click
+        // ✦ Record the name immediately on button click — shows up in
+        // the admin dashboard names list right away, before the quiz starts.
+        fetch("/api/register-name", {
+          method : "POST",
+          headers: { "Content-Type": "application/json" },
+          body   : JSON.stringify({ name }),
+        }).catch(() => {}); // Silent fail — game still works if this drops
+
+        // ✦ This is the "got phished" click counter
         recordClick("startButton");
 
         // Switch to questions
@@ -852,7 +852,7 @@
         document.getElementById("quest-panel").style.display = "flex";
 
         document.getElementById("quiz-greeting").textContent =
-          `Hello ${State.playerName}. Please complete the verification steps below.`;
+          `Hello ${State.playerName}. There will be a lot of challenges, these will deem you worthy.`;
 
         State.currentQIndex = 0;
         renderQuestion(0);

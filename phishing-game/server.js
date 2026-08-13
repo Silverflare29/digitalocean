@@ -179,6 +179,18 @@ app.post("/api/click", (req, res) => {
   res.json({ ok: true, counters: { ...counters } });
 });
 
+// ── API: Reset names only (admin) ────────────────────────────
+/**
+ * POST /api/reset-names
+ * Clears only the player names list, leaving counters untouched.
+ * Requires an active admin session.
+ */
+app.post("/api/reset-names", requireAdminSession, (req, res) => {
+  playerNames.length = 0;
+  io.to("admin-room").emit("counters:update", buildAdminPayload());
+  res.json({ ok: true });
+});
+
 // ── API: Register a player name ───────────────────────────────
 /**
  * POST /api/register-name

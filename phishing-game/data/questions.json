@@ -1,70 +1,1146 @@
 {
   "_comment": "Quiz questions for the phishing simulation popup. Add, remove, or edit questions freely. Each question can have any number of choices. The quiz always shows 'You got it right!' regardless of the answer chosen — that's the point!",
 
+  
   "questions": [
     {
-      "_comment": "Question 1 — Standard multiple choice, 4 options",
+      "_comment": "Question 1 - Basic Hardware",
       "id": 1,
-      "question": "What is your favorite color? 🌸",
+      "question": "What does CPU stand for in computng?",
       "choices": [
-        "Pink",
-        "Red",
-        "Purple",
-        "Blue"
+        "Centrel Processing Unit",
+        "Computer Personal Unit",
+        "Central Processor Unit",
+        "Core Processing Unit"
       ]
     },
     {
-      "_comment": "Question 2 — Personality-style question",
+      "_comment": "Question 2 - Basic Hardware",
       "id": 2,
-      "question": "Choose the emoji that best describes you today:",
+      "question": "Which component is considered the 'brain' of the compuetr?",
       "choices": [
-        "😍 In love",
-        "🔥 On fire",
-        "💤 Sleepy",
-        "🎉 Celebrating"
+        "Motherboard",
+        "GPU",
+        "CPU",
+        "RAM",
+        "Hard Drive"
       ]
     },
     {
-      "_comment": "Question 3 — Two-choice question",
+      "_comment": "Question 3 - Basic Hardware",
       "id": 3,
-      "question": "Are you ready to claim your FREE prize? 💝",
+      "question": "What does RAM stand for?",
       "choices": [
-        "Yes, absolutely!",
-        "Yes, of course!"
+        "Read Access Memroy",
+        "Random Access Memory",
+        "Run Access Memory"
       ]
     },
     {
-      "_comment": "Question 4 — Five choices",
+      "_comment": "Question 4 - Basic Hardware",
       "id": 4,
-      "question": "How did you hear about this exclusive offer?",
+      "question": "Which of these is a non-volatile strorage device?",
       "choices": [
-        "From a friend",
-        "Social media",
-        "Email newsletter",
-        "Random pop-up",
-        "I don't remember"
+        "SRAM",
+        "DRAM",
+        "Solid State Dirve",
+        "L1 Cache"
       ]
     },
     {
-      "_comment": "Question 5 — Typical phishing-style lure",
+      "_comment": "Question 5 - Basic Hardware",
       "id": 5,
-      "question": "To verify your identity, select your birth month range:",
+      "question": "What is the primary function of a PSU?",
       "choices": [
-        "January – March",
-        "April – June",
-        "July – September",
-        "October – December"
+        "Procesing Graphics",
+        "Power Supply",
+        "Printing Documents",
+        "Playing Sounds",
+        "Providing Network"
       ]
     },
     {
-      "_comment": "Question 6 — Classic urgency tactic",
+      "_comment": "Question 6 - Basic Hardware",
       "id": 6,
-      "question": "This offer expires in 60 seconds! How quickly will you act?",
+      "question": "Which port is commonly used to connect a monitor to a PC?",
       "choices": [
-        "Right now!",
-        "In a few seconds",
-        "I need more time",
-        "Already done!"
+        "HDMI",
+        "USB-C",
+        "DisplayProt",
+        "VGA",
+        "All of the abov"
+      ]
+    },
+    {
+      "_comment": "Question 7 - Basic Hardware",
+      "id": 7,
+      "question": "What does GPU stand for?",
+      "choices": [
+        "Graphics Procesing Unit",
+        "Gaming Performance Unit",
+        "General Purpose Unit"
+      ]
+    },
+    {
+      "_comment": "Question 8 - Basic Hardware",
+      "id": 8,
+      "question": "Which company manufactures the Ryzen line of proceesors?",
+      "choices": [
+        "Intel",
+        "AMD",
+        "Nvidia",
+        "Qualcomm"
+      ]
+    },
+    {
+      "_comment": "Question 9 - Basic Hardware",
+      "id": 9,
+      "question": "A byte consists of how many bits?",
+      "choices": [
+        "4",
+        "8",
+        "16",
+        "32",
+        "64",
+        "128"
+      ]
+    },
+    {
+      "_comment": "Question 10 - Basic Hardware",
+      "id": 10,
+      "question": "What type of connector does a standard ethernet cable use?",
+      "choices": [
+        "RJ11",
+        "RJ45",
+        "USB",
+        "Thunderbolt"
+      ]
+    },
+    {
+      "_comment": "Question 11 - Basic Software",
+      "id": 11,
+      "question": "Which operating system is open-soruce?",
+      "choices": [
+        "Windows",
+        "macOS",
+        "Linux",
+        "iOS"
+      ]
+    },
+    {
+      "_comment": "Question 12 - Basic Software",
+      "id": 12,
+      "question": "What does HTML stand for?",
+      "choices": [
+        "Hypertext Markup Langauge",
+        "Hypertext Main Language",
+        "High-level Text Markup Language"
+      ]
+    },
+    {
+      "_comment": "Question 13 - Basic Software",
+      "id": 13,
+      "question": "Which of these is a web broswer?",
+      "choices": [
+        "Excel",
+        "Photoshop",
+        "Chrome",
+        "Python",
+        "Word"
+      ]
+    },
+    {
+      "_comment": "Question 14 - Basic Software",
+      "id": 14,
+      "question": "What is the extension for a portable doucment format file?",
+      "choices": [
+        ".doc",
+        ".txt",
+        ".pdf",
+        ".rtf"
+      ]
+    },
+    {
+      "_comment": "Question 15 - Basic Software",
+      "id": 15,
+      "question": "Which software is primarily used for spreasheets?",
+      "choices": [
+        "Microsoft Word",
+        "Microsoft Excel",
+        "Microsoft PowerPoint",
+        "Adobe Illustrator"
+      ]
+    },
+    {
+      "_comment": "Question 16 - Basic Software",
+      "id": 16,
+      "question": "What command is typically used to copy text?",
+      "choices": [
+        "Ctrl + V",
+        "Ctrl + C",
+        "Ctrl + X",
+        "Ctrl + Z",
+        "Ctrl + P"
+      ]
+    },
+    {
+      "_comment": "Question 17 - Basic Software",
+      "id": 17,
+      "question": "What type of software secretly monitors user activity?",
+      "choices": [
+        "Freeware",
+        "Spywre",
+        "Firmware",
+        "Shareware"
+      ]
+    },
+    {
+      "_comment": "Question 18 - Basic Software",
+      "id": 18,
+      "question": "Which is an example of an antiviurs program?",
+      "choices": [
+        "Notepad",
+        "McAfee",
+        "VLC",
+        "WinRAR"
+      ]
+    },
+    {
+      "_comment": "Question 19 - Basic Software",
+      "id": 19,
+      "question": "What does UI stand for in design?",
+      "choices": [
+        "User Interface",
+        "User Iteration",
+        "Unified Interface",
+        "Universal Intranet"
+      ]
+    },
+    {
+      "_comment": "Question 20 - Basic Software",
+      "id": 20,
+      "question": "Which company developed the Windows operating system?",
+      "choices": [
+        "Apple",
+        "Google",
+        "IBM",
+        "Micrsoft",
+        "Oracle",
+        "Sun Microsystems"
+      ]
+    },
+    {
+      "_comment": "Question 21 - Internet History",
+      "id": 21,
+      "question": "In what year was the first iPhone realsed?",
+      "choices": [
+        "2005",
+        "2006",
+        "2007",
+        "2008"
+      ]
+    },
+    {
+      "_comment": "Question 22 - Internet History",
+      "id": 22,
+      "question": "Who is credited with inventing the World Wide Web?",
+      "choices": [
+        "Bill Gates",
+        "Tim Berners-Lee",
+        "Steve Jobs",
+        "Al Gore"
+      ]
+    },
+    {
+      "_comment": "Question 23 - Internet History",
+      "id": 23,
+      "question": "What was the orignal name of Google?",
+      "choices": [
+        "BackRub",
+        "SearchPro",
+        "WebCrawler",
+        "AltaVista",
+        "Yahoo"
+      ]
+    },
+    {
+      "_comment": "Question 24 - Internet History",
+      "id": 24,
+      "question": "Which was the first social media network to reach 1 billion users?",
+      "choices": [
+        "MySpace",
+        "Twitter",
+        "Facebok",
+        "Instagram"
+      ]
+    },
+    {
+      "_comment": "Question 25 - Internet History",
+      "id": 25,
+      "question": "What was the first email ever sent?",
+      "choices": [
+        "Hello World",
+        "QWERTYUIOP",
+        "Test 123",
+        "It is undocumented but often cited as random characters like QWERTYUIOP",
+        "Are you there?"
+      ]
+    },
+    {
+      "_comment": "Question 26 - Internet History",
+      "id": 26,
+      "question": "What year did the dot-com buble burst?",
+      "choices": [
+        "1998",
+        "1999",
+        "2000",
+        "2001",
+        "2002",
+        "2003"
+      ]
+    },
+    {
+      "_comment": "Question 27 - Internet History",
+      "id": 27,
+      "question": "Which video was the first to reach 1 million views on YouTube?",
+      "choices": [
+        "Me at the zoo",
+        "Charlie bit my finger",
+        "Ronaldinho Nike Commerical",
+        "Evolution of Dance"
+      ]
+    },
+    {
+      "_comment": "Question 28 - Internet History",
+      "id": 28,
+      "question": "What does HTTP stand for?",
+      "choices": [
+        "HyperText Transfer Protocol",
+        "HyperText Transmission Protocol",
+        "HighText Transfer Protocol"
+      ]
+    },
+    {
+      "_comment": "Question 29 - Internet History",
+      "id": 29,
+      "question": "Which company aquired YouTube in 2006?",
+      "choices": [
+        "Microsoft",
+        "Yahoo",
+        "Google",
+        "Facebook"
+      ]
+    },
+    {
+      "_comment": "Question 30 - Internet History",
+      "id": 30,
+      "question": "What is the most popular search engne in China?",
+      "choices": [
+        "Google",
+        "Baidu",
+        "Bing",
+        "Yandex"
+      ]
+    },
+    {
+      "_comment": "Question 31 - Coding/Languages",
+      "id": 31,
+      "question": "Which programming language is known for its use in data scince?",
+      "choices": [
+        "Java",
+        "Pyton",
+        "C++",
+        "Swift"
+      ]
+    },
+    {
+      "_comment": "Question 32 - Coding/Languages",
+      "id": 32,
+      "question": "What does SQL stand for?",
+      "choices": [
+        "Structured Query Langauge",
+        "Simple Query Language",
+        "Sequential Query Language",
+        "Server Query Language"
+      ]
+    },
+    {
+      "_comment": "Question 33 - Coding/Languages",
+      "id": 33,
+      "question": "Which of these is NOT a programming language?",
+      "choices": [
+        "Ruby",
+        "Perl",
+        "HTML",
+        "Rust",
+        "Go"
+      ]
+    },
+    {
+      "_comment": "Question 34 - Coding/Languages",
+      "id": 34,
+      "question": "In JavaScript, what keyword is used to declare a block-scoped varaible?",
+      "choices": [
+        "var",
+        "let",
+        "def",
+        "int"
+      ]
+    },
+    {
+      "_comment": "Question 35 - Coding/Languages",
+      "id": 35,
+      "question": "What symbol is used to indicate a comment in Python?",
+      "choices": [
+        "//",
+        "/*",
+        "#",
+        "--",
+        "<!--"
+      ]
+    },
+    {
+      "_comment": "Question 36 - Coding/Languages",
+      "id": 36,
+      "question": "Which language was originally created by James Gosling at Sun Microsystems?",
+      "choices": [
+        "C#",
+        "Java",
+        "PHP",
+        "Kotlin"
+      ]
+    },
+    {
+      "_comment": "Question 37 - Coding/Languages",
+      "id": 37,
+      "question": "What does API stand for?",
+      "choices": [
+        "Application Programming Inteface",
+        "Applied Programming Interface",
+        "Application Protocol Interface",
+        "Automated Programming Interface"
+      ]
+    },
+    {
+      "_comment": "Question 38 - Coding/Languages",
+      "id": 38,
+      "question": "Which language is primarily used for styling web pages?",
+      "choices": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "PHP"
+      ]
+    },
+    {
+      "_comment": "Question 39 - Coding/Languages",
+      "id": 39,
+      "question": "What is the primary paridigm of the Haskell programming language?",
+      "choices": [
+        "Object-Oriented",
+        "Procedural",
+        "Functional",
+        "Logic"
+      ]
+    },
+    {
+      "_comment": "Question 40 - Coding/Languages",
+      "id": 40,
+      "question": "Which version control system was created by Linus Torvalds?",
+      "choices": [
+        "SVN",
+        "Mercurial",
+        "Git",
+        "CVS",
+        "Perforce"
+      ]
+    },
+    {
+      "_comment": "Question 41 - Riddles",
+      "id": 41,
+      "question": "I have keys but no locks. I have space but no room. You can enter but you can't go outside. What am I?",
+      "choices": [
+        "A piano",
+        "A keybaord",
+        "A calculator",
+        "A map"
+      ]
+    },
+    {
+      "_comment": "Question 42 - Riddles",
+      "id": 42,
+      "question": "I have a memory but no brain. I can be flashed but I don't wear clothes. What am I?",
+      "choices": [
+        "A camera",
+        "A USB dirve",
+        "A mirror",
+        "A monitor",
+        "A hard disk"
+      ]
+    },
+    {
+      "_comment": "Question 43 - Riddles",
+      "id": 43,
+      "question": "I catch things but have no hands. I live in the virtual world. If I catch you, you're in trouble. What am I?",
+      "choices": [
+        "A computer viurs",
+        "A firewall",
+        "A web crawler",
+        "An antivirus"
+      ]
+    },
+    {
+      "_comment": "Question 44 - Riddles",
+      "id": 44,
+      "question": "I have many windows but no walls. I sometimes freeze, but not from the cold. What am I?",
+      "choices": [
+        "A house",
+        "A greenhouse",
+        "A compuetr OS",
+        "A browser"
+      ]
+    },
+    {
+      "_comment": "Question 45 - Riddles",
+      "id": 45,
+      "question": "I live in the cloud but I'm not made of water. I hold your data so it doesn't fal. What am I?",
+      "choices": [
+        "A kite",
+        "Cloud strorage",
+        "A hard drive",
+        "A satellite"
+      ]
+    },
+    {
+      "_comment": "Question 46 - Riddles",
+      "id": 46,
+      "question": "I connect millions of people, but I don't speak a word. I have webs, but I'm not a spider. What am I?",
+      "choices": [
+        "A telephone network",
+        "The Internte",
+        "A social network",
+        "A router"
+      ]
+    },
+    {
+      "_comment": "Question 47 - Riddles",
+      "id": 47,
+      "question": "I can be public or private. I open doors in cryptography. What am I?",
+      "choices": [
+        "A passwrod",
+        "An encryption key",
+        "A firewall",
+        "A token",
+        "A hash"
+      ]
+    },
+    {
+      "_comment": "Question 48 - Riddles",
+      "id": 48,
+      "question": "I point but have no fingers. I click but have no tongue. I have a tail that connects to a machine. What am I?",
+      "choices": [
+        "A stylus",
+        "A remote",
+        "A computer mose",
+        "A trackpad"
+      ]
+    },
+    {
+      "_comment": "Question 49 - Riddles",
+      "id": 49,
+      "question": "You feed me data, and I learn. I have neural networks but no biological cells. What am I?",
+      "choices": [
+        "A human",
+        "Artificial Inteligence",
+        "A search engine",
+        "A database"
+      ]
+    },
+    {
+      "_comment": "Question 50 - Riddles",
+      "id": 50,
+      "question": "I'm a net that doesn't catch fish, designed to protect your internal network from the outside. What am I?",
+      "choices": [
+        "A fishing net",
+        "A Firweall",
+        "A proxy",
+        "A router",
+        "A VPN"
+      ]
+    },
+    {
+      "_comment": "Question 51 - Riddles",
+      "id": 51,
+      "question": "I sit on your motherboard and keep track of time even when the power is out. What am I?",
+      "choices": [
+        "A stopwatch",
+        "A CMOS battry",
+        "A CPU",
+        "A RAM module"
+      ]
+    },
+    {
+      "_comment": "Question 52 - Riddles",
+      "id": 52,
+      "question": "I read ones and zeros using a laser. My disks spin fast. What am I?",
+      "choices": [
+        "A vinyl player",
+        "An Optical Drive",
+        "A floppy disk",
+        "A hard drive",
+        "A scanner"
+      ]
+    },
+    {
+      "_comment": "Question 53 - Riddles",
+      "id": 53,
+      "question": "I resolve domain names to IP addresses so you don't have to remember numbers. What am I?",
+      "choices": [
+        "DHCP",
+        "DNS Serer",
+        "Gateway",
+        "Proxy"
+      ]
+    },
+    {
+      "_comment": "Question 54 - Riddles",
+      "id": 54,
+      "question": "I mine but I don't use a pickaxe. I find blocks to solve complex math. What am I?",
+      "choices": [
+        "A miner",
+        "A calculator",
+        "A crytocurrency rig",
+        "A GPU"
+      ]
+    },
+    {
+      "_comment": "Question 55 - Riddles",
+      "id": 55,
+      "question": "I consist of rows and columns, but I'm not a building. I store relationships. What am I?",
+      "choices": [
+        "A spreadsheet",
+        "A Relational Databse",
+        "A text file",
+        "A web page"
+      ]
+    },
+    {
+      "_comment": "Question 56 - Riddles",
+      "id": 56,
+      "question": "I'm named after a coffee bean, but I run on over 3 billion devices. What am I?",
+      "choices": [
+        "Mocha",
+        "Espresso",
+        "Jva",
+        "Python",
+        "C++"
+      ]
+    },
+    {
+      "_comment": "Question 57 - Riddles",
+      "id": 57,
+      "question": "I'm a snake that developers love to use for writing scripts. What am I?",
+      "choices": [
+        "Cobra",
+        "Viper",
+        "Pyhton",
+        "Anaconda"
+      ]
+    },
+    {
+      "_comment": "Question 58 - Riddles",
+      "id": 58,
+      "question": "I'm a piece of software that acts as an invisible bridge between two applications. What am I?",
+      "choices": [
+        "A tunnel",
+        "An API",
+        "A compiler",
+        "A router",
+        "A server"
+      ]
+    },
+    {
+      "_comment": "Question 59 - Riddles",
+      "id": 59,
+      "question": "I run in the background doing chores without a GUI. I'm named after a mythic spirit. What am I?",
+      "choices": [
+        "A ghost",
+        "A Daemno",
+        "A zombie",
+        "A sprite"
+      ]
+    },
+    {
+      "_comment": "Question 60 - Riddles",
+      "id": 60,
+      "question": "You write me once, I break. You fix me, I break somewhere else. What am I?",
+      "choices": [
+        "A glass window",
+        "Bad Code (Bugs)",
+        "A relationship",
+        "A circuit board"
+      ]
+    },
+    {
+      "_comment": "Question 61 - Hard Trivia (Retro)",
+      "id": 61,
+      "question": "What was the name of the first commercially successful microcomputer?",
+      "choices": [
+        "Apple I",
+        "Commodore PET",
+        "Altair 8800",
+        "IBM PC",
+        "ZX Spectrum"
+      ]
+    },
+    {
+      "_comment": "Question 62 - Hard Trivia (Retro)",
+      "id": 62,
+      "question": "Which video game crash occurred in 1983, largely attributed to oversaturation and games like E.T.?",
+      "choices": [
+        "The Nintendo Crash",
+        "The Atrari Video Game Burial",
+        "The Sega Collapse",
+        "The PC Gaming Crash"
+      ]
+    },
+    {
+      "_comment": "Question 63 - Hard Trivia (Retro)",
+      "id": 63,
+      "question": "What was the original code name for Windows 95?",
+      "choices": [
+        "Memphis",
+        "Chcago",
+        "Longhorn",
+        "Daytona",
+        "Sparta"
+      ]
+    },
+    {
+      "_comment": "Question 64 - Hard Trivia (Retro)",
+      "id": 64,
+      "question": "In what year was the first mechanical computer, the Babbage Difference Engine, conceptualized?",
+      "choices": [
+        "1812",
+        "1822",
+        "1832",
+        "1842"
+      ]
+    },
+    {
+      "_comment": "Question 65 - Hard Trivia (Retro)",
+      "id": 65,
+      "question": "Which computer was the first to defeat a reigning world chess champion under tournament conditions?",
+      "choices": [
+        "Watson",
+        "AlphaGo",
+        "Deep Ble",
+        "Stockfish",
+        "Rybka"
+      ]
+    },
+    {
+      "_comment": "Question 66 - Hard Trivia (Retro)",
+      "id": 66,
+      "question": "What does the 'PC' in PCMCIA stand for?",
+      "choices": [
+        "Personal Computer",
+        "Portable Computer",
+        "Printed Circuit",
+        "Peripheral Component"
+      ]
+    },
+    {
+      "_comment": "Question 67 - Hard Trivia (Retro)",
+      "id": 67,
+      "question": "What was the name of the first computer virus in the wild, which targeted Apple II systems?",
+      "choices": [
+        "Brain",
+        "Creeper",
+        "Elk Clomner",
+        "ILOVEYOU",
+        "Melissa"
+      ]
+    },
+    {
+      "_comment": "Question 68 - Hard Trivia (Retro)",
+      "id": 68,
+      "question": "Which operating system did IBM OS/2 primarily compete with in its early days?",
+      "choices": [
+        "Mac OS",
+        "Linux",
+        "Windows 3.x",
+        "AmigaOS"
+      ]
+    },
+    {
+      "_comment": "Question 69 - Hard Trivia (Retro)",
+      "id": 69,
+      "question": "What was the storage capacity of the first commercially available hard disk drive, the IBM 350?",
+      "choices": [
+        "3.75 MB",
+        "5 MB",
+        "10 MB",
+        "1 GB",
+        "500 KB",
+        "1.2 MB",
+        "2 MB",
+        "15 MB"
+      ]
+    },
+    {
+      "_comment": "Question 70 - Hard Trivia (Retro)",
+      "id": 70,
+      "question": "Who was the designer of the original Macintosh computer's logic board?",
+      "choices": [
+        "Steve Wozniak",
+        "Jef Raskin",
+        "Burrell Smtih",
+        "Andy Hertzfeld"
+      ]
+    },
+    {
+      "_comment": "Question 71 - Hard Trivia (Acronyms)",
+      "id": 71,
+      "question": "In networking, what does BGP stand for?",
+      "choices": [
+        "Basic Gateway Protocol",
+        "Border Gateway Protocl",
+        "Broadband Gigabit Protocol",
+        "Binary Gate Process"
+      ]
+    },
+    {
+      "_comment": "Question 72 - Hard Trivia (Acronyms)",
+      "id": 72,
+      "question": "What does the 'A' in the LAMP stack stand for?",
+      "choices": [
+        "Application",
+        "Apcahe",
+        "Ajax",
+        "Asynchronous",
+        "Algorithm"
+      ]
+    },
+    {
+      "_comment": "Question 73 - Hard Trivia (Acronyms)",
+      "id": 73,
+      "question": "What does TWAIN stand for in the context of scanners?",
+      "choices": [
+        "Technology Without An Interesting Name",
+        "Tool Without A Network",
+        "Terminal Window Access Interface",
+        "Total Width Array Index"
+      ]
+    },
+    {
+      "_comment": "Question 74 - Hard Trivia (Acronyms)",
+      "id": 74,
+      "question": "In software, what does WYSIWYG mean?",
+      "choices": [
+        "What You See Is What You Get",
+        "When You Start, It Will Yield Greatness",
+        "Where Your System Is Working Your Graphics",
+        "What You Send Is What You Grab"
+      ]
+    },
+    {
+      "_comment": "Question 75 - Hard Trivia (Acronyms)",
+      "id": 75,
+      "question": "What does ACPI stand for in modern motherboard firmware?",
+      "choices": [
+        "Advanced Configuration and Power Inteface",
+        "Automated Computer Power Input",
+        "Advanced Core Processor Instructions",
+        "Asynchronous Component Power Interrupt"
+      ]
+    },
+    {
+      "_comment": "Question 76 - Hard Trivia (Acronyms)",
+      "id": 76,
+      "question": "What does the 'K' in the KDE desktop environment originally stand for?",
+      "choices": [
+        "Kernel",
+        "Kool",
+        "K Desktop",
+        "Komputer",
+        "Nothing, it was just a letter before 'D'"
+      ]
+    },
+    {
+      "_comment": "Question 77 - Hard Trivia (Acronyms)",
+      "id": 77,
+      "question": "In processor architecture, what does RISC stand for?",
+      "choices": [
+        "Reduced Instruction Set Computer",
+        "Rapid Interconnect System Core",
+        "Run Instruction Sequence Code",
+        "Random Integrated Silicon Component"
+      ]
+    },
+    {
+      "_comment": "Question 78 - Hard Trivia (Acronyms)",
+      "id": 78,
+      "question": "What does MIME stand for in internet email protocols?",
+      "choices": [
+        "Multipurpose Internte Mail Extensions",
+        "Multiple Internet Messaging Encryptions",
+        "Media Interface Mail Exchange",
+        "Multicast Internet Message Encoder"
+      ]
+    },
+    {
+      "_comment": "Question 79 - Hard Trivia (Acronyms)",
+      "id": 79,
+      "question": "What does NVMe stand for?",
+      "choices": [
+        "Non-Volatile Memory express",
+        "New Virtual Machine engine",
+        "Network Virtualization Memory extension",
+        "Node Vector Memory execution",
+        "Non-Visual Memory element"
+      ]
+    },
+    {
+      "_comment": "Question 80 - Hard Trivia (Acronyms)",
+      "id": 80,
+      "question": "In cryptography, what does AES stand for?",
+      "choices": [
+        "Advanced Encrytpion Standard",
+        "Automated Encoding System",
+        "Asymmetric Encryption Security",
+        "Applied Encryption Standard"
+      ]
+    },
+    {
+      "_comment": "Question 81 - Tech Founders/People",
+      "id": 81,
+      "question": "Who is known as the first computer programmer?",
+      "choices": [
+        "Charles Babbage",
+        "Ada Loevlace",
+        "Alan Turing",
+        "Grace Hopper"
+      ]
+    },
+    {
+      "_comment": "Question 82 - Tech Founders/People",
+      "id": 82,
+      "question": "Who co-founded Microsoft alongside Bill Gates?",
+      "choices": [
+        "Steve Ballmer",
+        "Paul Alen",
+        "Larry Ellison",
+        "Satya Nadella"
+      ]
+    },
+    {
+      "_comment": "Question 83 - Tech Founders/People",
+      "id": 83,
+      "question": "Who is the creator of the Python programming language?",
+      "choices": [
+        "Guido van Rossum",
+        "Brendan Eich",
+        "Bjarne Stroustrup",
+        "Dennis Ritchie",
+        "Larry Wall"
+      ]
+    },
+    {
+      "_comment": "Question 84 - Tech Founders/People",
+      "id": 84,
+      "question": "Which pioneering computer scientist formalized the concepts of algorithm and computation with a namesake machine?",
+      "choices": [
+        "John von Neumann",
+        "Aln Turing",
+        "Claude Shannon",
+        "Marvin Minsky"
+      ]
+    },
+    {
+      "_comment": "Question 85 - Tech Founders/People",
+      "id": 85,
+      "question": "Who created the JavaScript programming language in just 10 days?",
+      "choices": [
+        "Tim Berners-Lee",
+        "Marc Andreessen",
+        "Brendan Eihc",
+        "Douglas Crockford"
+      ]
+    },
+    {
+      "_comment": "Question 86 - Tech Founders/People",
+      "id": 86,
+      "question": "Who is the pseudonymous creator of Bitcoin?",
+      "choices": [
+        "Satoshi Nakamto",
+        "Vitalik Buterin",
+        "Hal Finney",
+        "Nick Szabo",
+        "Craig Wright",
+        "Dorian Nakamoto"
+      ]
+    },
+    {
+      "_comment": "Question 87 - Tech Founders/People",
+      "id": 87,
+      "question": "Which of these people co-founded Apple Computer with Steve Jobs and Steve Wozniak?",
+      "choices": [
+        "Ronald Wanye",
+        "John Sculley",
+        "Mike Markkula",
+        "Tim Cook"
+      ]
+    },
+    {
+      "_comment": "Question 88 - Tech Founders/People",
+      "id": 88,
+      "question": "Who is the inventor of the C++ programming language?",
+      "choices": [
+        "Ken Thompson",
+        "Linus Torvalds",
+        "Bjarne Stroutsrup",
+        "James Gosling"
+      ]
+    },
+    {
+      "_comment": "Question 89 - Tech Founders/People",
+      "id": 89,
+      "question": "Who is the current CEO of Alphabet Inc. (Google's parent company) as of 2023?",
+      "choices": [
+        "Larry Page",
+        "Sergey Brin",
+        "Sunder Pichai",
+        "Eric Schmidt"
+      ]
+    },
+    {
+      "_comment": "Question 90 - Tech Founders/People",
+      "id": 90,
+      "question": "Who coined the term 'bug' when referring to a computer glitch?",
+      "choices": [
+        "Grace Hoper",
+        "Margaret Hamilton",
+        "Katherine Johnson",
+        "Joan Clarke",
+        "Radia Perlman"
+      ]
+    },
+    {
+      "_comment": "Question 91 - Modern Tech (AI/Crypto)",
+      "id": 91,
+      "question": "What does LLM stand for in artificial intelligence?",
+      "choices": [
+        "Logical Language Module",
+        "Large Language Modle",
+        "Linear Learning Machine",
+        "Lateral Language Matrix"
+      ]
+    },
+    {
+      "_comment": "Question 92 - Modern Tech (AI/Crypto)",
+      "id": 92,
+      "question": "Which underlying technology secures most cryptocurrencies?",
+      "choices": [
+        "Blockcian",
+        "Database",
+        "Cloud Computing",
+        "Neural Networks"
+      ]
+    },
+    {
+      "_comment": "Question 93 - Modern Tech (AI/Crypto)",
+      "id": 93,
+      "question": "What is the consensus mechanism used by Bitcoin?",
+      "choices": [
+        "Proof of Stake",
+        "Proof of Wrk",
+        "Proof of Authority",
+        "Proof of History",
+        "Proof of Space"
+      ]
+    },
+    {
+      "_comment": "Question 94 - Modern Tech (AI/Crypto)",
+      "id": 94,
+      "question": "Which AI lab developed the GPT series of models?",
+      "choices": [
+        "DeepMind",
+        "OpneAI",
+        "Anthropic",
+        "Cohere"
+      ]
+    },
+    {
+      "_comment": "Question 95 - Modern Tech (AI/Crypto)",
+      "id": 95,
+      "question": "What does NFT stand for?",
+      "choices": [
+        "Non-Fungible Tkoen",
+        "Network File Transfer",
+        "New Financial Technology",
+        "No Fee Transaction"
+      ]
+    },
+    {
+      "_comment": "Question 96 - Modern Tech (AI/Crypto)",
+      "id": 96,
+      "question": "Which company changed its name to Meta in 2021 to focus on the metaverse?",
+      "choices": [
+        "Google",
+        "Apple",
+        "Facebok",
+        "Microsoft"
+      ]
+    },
+    {
+      "_comment": "Question 97 - Modern Tech (AI/Crypto)",
+      "id": 97,
+      "question": "What is a 'Prompt' in the context of Generative AI?",
+      "choices": [
+        "An error message",
+        "The text input gvien to an AI model",
+        "The speed at which the model replies",
+        "A hardware command"
+      ]
+    },
+    {
+      "_comment": "Question 98 - Modern Tech (AI/Crypto)",
+      "id": 98,
+      "question": "What kind of machine learning involves an agent learning through rewards and punishments?",
+      "choices": [
+        "Supervised Learning",
+        "Unsupervised Learning",
+        "Reinfrocement Learning",
+        "Transfer Learning",
+        "Zero-shot Learning"
+      ]
+    },
+    {
+      "_comment": "Question 99 - Modern Tech (AI/Crypto)",
+      "id": 99,
+      "question": "Which platform is primarily known for hosting open-source AI models and datasets?",
+      "choices": [
+        "GitHub",
+        "Huging Face",
+        "GitLab",
+        "Kaggle",
+        "Bitbucket",
+        "StackOverflow"
+      ]
+    },
+    {
+      "_comment": "Question 100 - Modern Tech (AI/Crypto)",
+      "id": 100,
+      "question": "What is the second most popular cryptocurrency by market cap (historically)?",
+      "choices": [
+        "Dogecoin",
+        "Litecoin",
+        "Etheruem",
+        "Ripple",
+        "Cardano",
+        "Polkadot",
+        "Solana"
       ]
     }
   ]

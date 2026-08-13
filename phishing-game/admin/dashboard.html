@@ -357,6 +357,22 @@
       font-style : italic;
     }
 
+    /* Reset Names button — inside the names section header */
+    #reset-names-btn {
+      background    : rgba(194, 24, 91, 0.12);
+      color         : var(--pink-dark);
+      border        : 1px solid var(--pink-light);
+      border-radius : var(--radius-sm);
+      padding       : 3px 10px;
+      font-size     : 0.72rem;
+      font-weight   : 600;
+      cursor        : pointer;
+      font-family   : inherit;
+      transition    : background 0.15s;
+      white-space   : nowrap;
+    }
+    #reset-names-btn:hover { background: rgba(194,24,91,0.22); }
+
     /* ── Live feed log ── */
     #feed-section {
       margin-top    : 22px;
@@ -563,7 +579,11 @@
       <section id="names-section">
         <h2>
           <span>😱 Registered Names (Got Phished)</span>
-          <span id="names-count">0</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span id="names-count">0</span>
+            <!-- Reset Names button — only clears the names list, not counters -->
+            <button id="reset-names-btn" title="Clear names list">🗑 Reset Names</button>
+          </div>
         </h2>
         <p id="names-empty">No players have registered yet...</p>
         <ul id="names-list"></ul>
@@ -584,14 +604,26 @@
   </div>
 
 
-  <!-- ── Reset confirmation modal ── -->
+  <!-- ── Reset counters confirmation modal ── -->
   <div id="reset-confirm">
     <div id="reset-modal">
       <h2>⚠️ Reset All Counters?</h2>
-      <p>This will zero all click counts and session stats. This cannot be undone.</p>
+      <p>This will zero all click counts, session stats, <strong>and the names list</strong>. This cannot be undone.</p>
       <div class="modal-btns">
         <button class="modal-btn-cancel" id="reset-cancel">Cancel</button>
-        <button class="modal-btn-confirm" id="reset-confirm-btn">Yes, Reset</button>
+        <button class="modal-btn-confirm" id="reset-confirm-btn">Yes, Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Reset names-only confirmation modal ── -->
+  <div id="reset-names-confirm">
+    <div id="reset-modal">
+      <h2>🗑 Clear Names List?</h2>
+      <p>This will remove all registered player names. Counters stay unchanged.</p>
+      <div class="modal-btns">
+        <button class="modal-btn-cancel" id="reset-names-cancel">Cancel</button>
+        <button class="modal-btn-confirm" id="reset-names-confirm-btn">Yes, Clear Names</button>
       </div>
     </div>
   </div>
@@ -852,36 +884,53 @@
       document.getElementById("status-text").textContent = text;
     }
 
-    // ── Reset button — show confirmation modal ────────────────
+    // ── Reset ALL (counters + names) ─────────────────────────
     document.getElementById("reset-btn").addEventListener("click", () => {
       document.getElementById("reset-confirm").classList.add("show");
     });
     document.getElementById("reset-cancel").addEventListener("click", () => {
       document.getElementById("reset-confirm").classList.remove("show");
     });
-
-    /**
-     * Reset confirm — POSTs to /api/reset (admin-only endpoint).
-     * The server zeroes counters, updates sessionStats, and broadcasts
-     * the reset via Socket.IO so the dashboard updates instantly.
-     */
+    document.getElementById("reset-confirm").addEventListener("click", (e) => {
+      if (e.target === document.getElementById("reset-confirm")) {
+        document.getElementById("reset-confirm").classList.remove("show");
+      }
+    });
     document.getElementById("reset-confirm-btn").addEventListener("click", async () => {
       document.getElementById("reset-confirm").classList.remove("show");
       try {
         const res = await fetch("/api/reset", { method: "POST" });
-        if (!res.ok) {
-          appendFeed("⚠️ Reset failed — are you still logged in?");
-        }
-        // Dashboard will update automatically via Socket.IO broadcast
+        if (!res.ok) appendFeed("⚠️ Reset failed — are you still logged in?");
+        // Dashboard updates automatically via Socket.IO broadcast
       } catch (e) {
         appendFeed("⚠️ Reset request failed: " + e.message);
       }
     });
 
-    // Close modal on backdrop click
-    document.getElementById("reset-confirm").addEventListener("click", (e) => {
-      if (e.target === document.getElementById("reset-confirm")) {
-        document.getElementById("reset-confirm").classList.remove("show");
+    // ── Reset NAMES ONLY ──────────────────────────────────────
+    document.getElementById("reset-names-btn").addEventListener("click", () => {
+      document.getElementById("reset-names-confirm").classList.add("show");
+    });
+    document.getElementById("reset-names-cancel").addEventListener("click", () => {
+      document.getElementById("reset-names-confirm").classList.remove("show");
+    });
+    document.getElementById("reset-names-confirm").addEventListener("click", (e) => {
+      if (e.target === document.getElementById("reset-names-confirm")) {
+        document.getElementById("reset-names-confirm").classList.remove("show");
+      }
+    });
+    /**
+     * Reset names only — POSTs to /api/reset-names.
+     * Clears the player names list without touching counters.
+     */
+    document.getElementById("reset-names-confirm-btn").addEventListener("click", async () => {
+      document.getElementById("reset-names-confirm").classList.remove("show");
+      try {
+        const res = await fetch("/api/reset-names", { method: "POST" });
+        if (!res.ok) appendFeed("⚠️ Reset names failed — are you still logged in?");
+        // Dashboard updates automatically via Socket.IO broadcast
+      } catch (e) {
+        appendFeed("⚠️ Reset names request failed: " + e.message);
       }
     });
   </script>
