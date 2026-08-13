@@ -64,6 +64,13 @@ const sessionStats = {
   resetAt      : new Date().toISOString(), // When counters were last reset
 };
 
+// ── Player names list ─────────────────────────────────────────
+// Stores every name submitted on the name-entry screen.
+// Each entry: { name: string, registeredAt: ISO string }
+// Intentional typos from players are preserved as-is.
+// Cleared on /api/reset.
+const playerNames = [];
+
 // ── Express app setup ─────────────────────────────────────────
 const app    = express();
 const server = http.createServer(app);
@@ -172,10 +179,37 @@ app.post("/api/click", (req, res) => {
   res.json({ ok: true, counters: { ...counters } });
 });
 
+// ── API: Register a player name ───────────────────────────────
+/**
+ * POST /api/register-name
+ * Body: { "name": "Player Name" }
+ *
+ * Called from the frontend when a player clicks Continue on the
+ * name-entry screen. Stores the name (typos preserved) and
+ * broadcasts the updated names list to the admin dashboard.
+ */
+app.post("/api/register-name", (req, res) => {
+  const { name } = req.body;
+  if (!name || typeof name !== "string") {
+    return res.json({ ok: false });
+  }
+
+  // Store with timestamp — typos intentionally preserved
+  playerNames.push({
+    name        : name.trim(),
+    registeredAt: new Date().toISOString(),
+  });
+
+  // Broadcast updated payload (includes names) to admin dashboard
+  io.to("admin-room").emit("counters:update", buildAdminPayload());
+
+  res.json({ ok: true });
+});
+
 // ── API: Reset all counters (admin only) ──────────────────────
 /**
  * POST /api/reset
- * Zeros out all counters and session stats.
+ * Zeros out all counters, session stats, and player names list.
  * Requires an active admin session.
  * Broadcasts the reset to all connected admin dashboards.
  */
@@ -189,6 +223,9 @@ app.post("/api/reset", requireAdminSession, (req, res) => {
   sessionStats.firstClickAt = null;
   sessionStats.lastClickAt  = null;
   sessionStats.resetAt      = new Date().toISOString();
+
+  // Clear player names list
+  playerNames.length = 0;
 
   // Broadcast the reset to all admin dashboard clients
   io.to("admin-room").emit("counters:update", buildAdminPayload());
@@ -212,6 +249,7 @@ function buildAdminPayload() {
     counters     : { ...counters },
     activeUsers,
     sessionStats : { ...sessionStats },
+    playerNames  : [...playerNames],  // Full list sent on every update
   };
 }
 

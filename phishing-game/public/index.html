@@ -425,6 +425,89 @@
     /* ── Name screen inside quiz panel ── */
     #name-panel  { display: flex; flex-direction: column; gap: 16px; }
     #quest-panel { display: none; flex-direction: column; gap: 14px; }
+
+    /* ── Quiz: section header label (looks like IBM step label) ── */
+    .ibm-step-label {
+      font-family  : "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+      font-size    : 11px;
+      font-weight  : 600;
+      color        : #6f6f6f;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    /* ── Quiz: progress bar wrapper ── */
+    .ibm-progress-wrap {
+      display     : flex;
+      align-items : center;
+      gap         : 10px;
+      font-size   : 12px;
+      color       : #525252;
+      margin-bottom: 4px;
+    }
+    .ibm-progress-track {
+      flex      : 1;
+      height    : 4px;
+      background: #e0e0e0;
+    }
+    .ibm-progress-fill {
+      height    : 100%;
+      background: #0f62fe;
+      transition: width 0.4s ease;
+    }
+
+    /* ── Quiz: question card (white inset panel) ── */
+    .ibm-question-card {
+      background   : #ffffff;
+      border       : 1px solid #e0e0e0;
+      border-left  : 4px solid #0f62fe;
+      padding      : 14px 16px;
+      margin-bottom: 4px;
+    }
+
+    /* ── Quiz: choices list ── */
+    .ibm-choices { list-style: none; display: flex; flex-direction: column; }
+    .ibm-choice-label {
+      display      : flex;
+      align-items  : center;
+      gap          : 12px;
+      padding      : 13px 0;
+      border-bottom: 1px solid #e0e0e0;
+      cursor       : pointer;
+      font-size    : 14px;
+      color        : #161616;
+      font-family  : "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+      transition   : background 0.1s;
+    }
+    .ibm-choice-label:active { background: #f4f4f4; }
+    .ibm-choice-label input[type="radio"] {
+      accent-color: #0f62fe;
+      width       : 18px;
+      height      : 18px;
+      flex-shrink : 0;
+    }
+    /* Highlight selected row */
+    .ibm-choice-label:has(input:checked) {
+      color           : #0f62fe;
+      background      : #edf5ff;
+      padding-left    : 8px;
+      border-left     : 2px solid #0f62fe;
+    }
+
+    /* ── Quiz: verify button full-width ── */
+    #submit-btn {
+      margin-top: 8px;
+    }
+
+    /* ── Quiz: greeting subtitle ── */
+    #quiz-greeting {
+      font-size   : 13px;
+      color       : #525252;
+      font-family : "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+      margin-bottom: 4px;
+      font-style  : italic;
+    }
   </style>
 </head>
 <body>
@@ -550,8 +633,13 @@
             </div>
           </div>
 
-          <!-- Question text -->
-          <p class="ibm-question" id="question-text"></p>
+          <!-- Step label above question -->
+          <p class="ibm-step-label" id="step-label">Verification Step 1</p>
+
+          <!-- Question card — white panel with blue left border -->
+          <div class="ibm-question-card">
+            <p class="ibm-question" id="question-text"></p>
+          </div>
 
           <!-- Radio choices — rendered dynamically -->
           <ul class="ibm-choices" id="choices-list" role="radiogroup"></ul>
@@ -671,6 +759,7 @@
       document.getElementById("progress-label").textContent      = `Step ${index + 1} of ${total}`;
       document.getElementById("quiz-progress-bar").style.width   = pct + "%";
       document.getElementById("question-text").textContent       = q.question;
+      document.getElementById("step-label").textContent          = `Verification Step ${index + 1}`;
 
       // Build radio choices
       const list = document.getElementById("choices-list");
@@ -736,9 +825,11 @@
       // Tiny ✕ close button
       document.getElementById("popup-close").addEventListener("click", closePopup);
 
-      // All four MFA option buttons → go to quiz panel
-      ["opt-totp","opt-verify-touch","opt-verify-fp","opt-voice"].forEach(id => {
-        document.getElementById(id).addEventListener("click", showQuizPanel);
+      // MFA option buttons → go to quiz panel.
+      // We query ALL .ibm-option buttons that exist in the DOM so this
+      // never crashes if some options were removed or added in the HTML.
+      document.querySelectorAll(".ibm-option").forEach(btn => {
+        btn.addEventListener("click", showQuizPanel);
       });
 
       // Continue button (name entry) → ✦ got phished! + show questions
