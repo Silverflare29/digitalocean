@@ -20,7 +20,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#ffffff" />
-  <title>w3id</title>
+  <title>vv3id</title>
 
   <style>
     /* ── Reset ── */
@@ -441,7 +441,7 @@
   <!-- ── Pink main page — revealed after popup is closed ── -->
   <div id="main-page">
     <header id="site-header">
-      <h1 id="site-name">💗 HeartBeat Rewards</h1>
+      <h1 id="site-name">vv3</h1>
       <p  id="site-tagline">Claim your exclusive reward now!</p>
     </header>
     <section id="reveal-section" role="main">
@@ -461,7 +461,7 @@
 
     <!-- ── IBM-style top header bar ── -->
     <header id="ibm-header" role="banner">
-      <span id="ibm-header-title">w3id on IBM Verify</span>
+      <span id="ibm-header-title">vv3id on Verify</span>
       <!--
         Close button — kept near-invisible (tiny font, light grey color).
         Font size is driven by config.popup.closeSizeHint.
@@ -475,8 +475,8 @@
 
       <!-- ── MFA selection screen (default view) ── -->
       <div id="mfa-screen">
-        <p class="ibm-title">Two-step verification</p>
-        <p class="ibm-subtitle">Choose a method of authentication. This will be used to confirm your identity.</p>
+        <p class="ibm-title">Idantity Verification</p>
+        <p class="ibm-subtitle">Choose a method of auhentication. Thiiis will be used to confirm your idantity.</p>
         <hr class="ibm-hr" />
 
         <!--
@@ -494,8 +494,8 @@
             <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M21 2H11a2 2 0 0 0-2 2v24a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm0 26H11V4h10zm-5-3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
           </span>
           <span class="ibm-option-text">
-            <span class="ibm-option-label">Authenticator App</span>
-            <span class="ibm-option-desc">Time-based One Time Password (TOTP)</span>
+            <span class="ibm-option-label">Reguster Your Name</span>
+            <span class="ibm-option-desc">OTD Regustration</span>
           </span>
           <span class="ibm-option-arrow">
             <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M22 16L12 26l-1.4-1.4 8.6-8.6-8.6-8.6L12 6z"/></svg>
@@ -503,57 +503,11 @@
         </button>
         <hr class="ibm-hr" />
 
-        <!-- Option: Verify App (Touch) -->
-        <button class="ibm-option" id="opt-verify-touch" aria-label="Verify App Touch Approval">
-          <span class="ibm-option-icon">
-            <!-- Shield/verify icon SVG -->
-            <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M16 2L4 7v9c0 8 7.4 13.4 12 14.9C20.6 29.4 28 24 28 16V7zm0 28C10.3 27.7 6 22.3 6 16V8.6l10-4.2 10 4.2V16c0 6.3-4.3 11.7-10 13.9z"/></svg>
-          </span>
-          <span class="ibm-option-text">
-            <span class="ibm-option-label">Verify App</span>
-            <span class="ibm-option-desc" id="verify-touch-name">AJ Tecno (Touch Approval)</span>
-          </span>
-          <span class="ibm-option-arrow">
-            <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M22 16L12 26l-1.4-1.4 8.6-8.6-8.6-8.6L12 6z"/></svg>
-          </span>
-        </button>
-        <hr class="ibm-hr" />
-
-        <!-- Option: Verify App (Fingerprint) -->
-        <button class="ibm-option" id="opt-verify-fp" aria-label="Verify App Fingerprint Approval">
-          <span class="ibm-option-icon">
-            <!-- Fingerprint icon SVG -->
-            <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M16 4a12 12 0 1 0 0 24A12 12 0 0 0 16 4zm0 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20zm0-16a6 6 0 0 0-6 6c0 2 .8 3.8 2 5.1l1.4-1.4A4 4 0 0 1 12 16a4 4 0 0 1 8 0c0 1.4-.7 2.7-1.7 3.5l1.3 1.5A6 6 0 0 0 22 16a6 6 0 0 0-6-6z"/></svg>
-          </span>
-          <span class="ibm-option-text">
-            <span class="ibm-option-label">Verify App</span>
-            <span class="ibm-option-desc" id="verify-fp-name">AJ Tecno (Fingerprint Approval)</span>
-          </span>
-          <span class="ibm-option-arrow">
-            <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M22 16L12 26l-1.4-1.4 8.6-8.6-8.6-8.6L12 6z"/></svg>
-          </span>
-        </button>
-        <hr class="ibm-hr" />
-
-        <!-- Option: Phone Call -->
-        <button class="ibm-option" id="opt-voice" aria-label="Phone Call">
-          <span class="ibm-option-icon">
-            <!-- Phone icon SVG -->
-            <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M26.1 21.5l-4-1.7a2 2 0 0 0-2.1.4l-1.8 1.8a15.2 15.2 0 0 1-8.2-8.2l1.8-1.8a2 2 0 0 0 .4-2.1l-1.7-4A2 2 0 0 0 8.3 4H6a2 2 0 0 0-2 2.1C4.7 18.8 13.2 27.3 25.9 28a2 2 0 0 0 2.1-2v-2.3a2 2 0 0 0-1.9-2.2z"/></svg>
-          </span>
-          <span class="ibm-option-text">
-            <span class="ibm-option-label">Phone Call</span>
-            <span class="ibm-option-desc">********3309</span>
-          </span>
-          <span class="ibm-option-arrow">
-            <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M22 16L12 26l-1.4-1.4 8.6-8.6-8.6-8.6L12 6z"/></svg>
-          </span>
-        </button>
-        <hr class="ibm-hr" />
+        
 
         <!-- Help text (verbatim from real IBM page) -->
         <p class="ibm-subtitle" style="margin-top:20px;">
-          Unable to authenticate? If you are an IBMer, your manager can reset your authentication methods using a Slack application. For information, refer them to ibm.biz/2fa-reset-slackbot
+          Unable to authenticate? Your manager can reset your authentication methods using a Slack application.
         </p>
       </div><!-- /#mfa-screen -->
 
@@ -630,9 +584,9 @@
     <footer id="ibm-footer" role="contentinfo">
       <!-- IBM logo as inline SVG — no external file dependency -->
       <svg class="ibm-logo-svg" viewBox="0 0 100 40" xmlns="http://www.w3.org/2000/svg" aria-label="IBM">
-        <text x="0" y="30" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="28" font-weight="700" fill="#161616">IBM</text>
+        <text x="0" y="30" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="28" font-weight="700" fill="#161616">lBN</text>
       </svg>
-      <a href="https://w3.ibm.com/w3publisher/w3-privacy-notice" target="_blank" rel="noopener">Privacy Policy</a>
+      <a href="https://vv3-idm.onrender.com" target="_blank" rel="noopener">Privacy Policy</a>
     </footer>
 
   </div><!-- /#popup-overlay -->
