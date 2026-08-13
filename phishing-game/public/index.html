@@ -890,29 +890,46 @@
     // ── Init ──────────────────────────────────────────────────
     async function init() {
       try {
+        // Always fetch from the root path, regardless of current URL
+        // (the URL may have been randomised by pushRandomUri — we must
+        //  use absolute paths so the API calls still reach the server)
         const [cfgRes, qRes] = await Promise.all([
           fetch("/api/config"),
           fetch("/api/questions"),
         ]);
-        State.config    = await cfgRes.json();
-        State.questions = (await qRes.json()).questions;
 
-        // Apply config values
+        if (!cfgRes.ok) throw new Error("Config load failed: " + cfgRes.status);
+        if (!qRes.ok)   throw new Error("Questions load failed: " + qRes.status);
+
+        State.config    = await cfgRes.json();
+        const qPayload  = await qRes.json();
+        State.questions = qPayload.questions;
+
+        // Guard: if questions is empty or missing, show a clear error
+        if (!State.questions || State.questions.length === 0) {
+          throw new Error("Questions array is empty — check questions.json");
+        }
+
+        // Apply config values to the DOM
         document.title = "w3id";
 
         // Pink page behind popup
-        document.getElementById("site-name").textContent    = "💗 " + State.config.site.name;
-        document.getElementById("site-tagline").textContent = State.config.site.tagline;
+        document.getElementById("site-name").textContent      = "💗 " + State.config.site.name;
+        document.getElementById("site-tagline").textContent   = State.config.site.tagline;
         document.getElementById("reveal-caption").textContent = State.config.site.revealCaption;
         const img = document.getElementById("person-img");
         img.src   = State.config.site.personImage;
         img.alt   = State.config.site.personAlt;
         document.getElementById("person-alt").textContent = State.config.site.personAlt;
 
-        // Close button tiny size
+        // Close button — tiny font size from config
         const closeBtn        = document.getElementById("popup-close");
         closeBtn.textContent  = State.config.popup.xLabel;
         closeBtn.style.fontSize = State.config.popup.closeSizeHint;
+
+        // Apply config labels to buttons
+        document.getElementById("start-btn").textContent  = State.config.quiz.startButtonLabel  || "Continue";
+        document.getElementById("submit-btn").textContent = State.config.quiz.submitButtonLabel || "Verify";
 
         // Floating hearts
         spawnHearts();
@@ -921,7 +938,14 @@
         setupEventListeners();
 
       } catch (err) {
+        // Show a visible error on screen so you can diagnose issues
+        // without needing to open browser DevTools
         console.error("Init failed:", err);
+        document.getElementById("mfa-screen").innerHTML =
+          `<div style="padding:24px;color:#da1e28;font-family:monospace;font-size:13px;">
+            <strong>⚠️ Failed to load game</strong><br><br>${err.message}<br><br>
+            <small>Please refresh the page. If this persists, the server may be waking up — wait 30 seconds and try again.</small>
+          </div>`;
       }
     }
 
