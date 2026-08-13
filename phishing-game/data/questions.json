@@ -1,0 +1,71 @@
+{
+  "_comment": "Quiz questions for the phishing simulation popup. Add, remove, or edit questions freely. Each question can have any number of choices. The quiz always shows 'You got it right!' regardless of the answer chosen — that's the point!",
+
+  "questions": [
+    {
+      "_comment": "Question 1 — Standard multiple choice, 4 options",
+      "id": 1,
+      "question": "What is your favorite color? 🌸",
+      "choices": [
+        "Pink",
+        "Red",
+        "Purple",
+        "Blue"
+      ]
+    },
+    {
+      "_comment": "Question 2 — Personality-style question",
+      "id": 2,
+      "question": "Choose the emoji that best describes you today:",
+      "choices": [
+        "😍 In love",
+        "🔥 On fire",
+        "💤 Sleepy",
+        "🎉 Celebrating"
+      ]
+    },
+    {
+      "_comment": "Question 3 — Two-choice question",
+      "id": 3,
+      "question": "Are you ready to claim your FREE prize? 💝",
+      "choices": [
+        "Yes, absolutely!",
+        "Yes, of course!"
+      ]
+    },
+    {
+      "_comment": "Question 4 — Five choices",
+      "id": 4,
+      "question": "How did you hear about this exclusive offer?",
+      "choices": [
+        "From a friend",
+        "Social media",
+        "Email newsletter",
+        "Random pop-up",
+        "I don't remember"
+      ]
+    },
+    {
+      "_comment": "Question 5 — Typical phishing-style lure",
+      "id": 5,
+      "question": "To verify your identity, select your birth month range:",
+      "choices": [
+        "January – March",
+        "April – June",
+        "July – September",
+        "October – December"
+      ]
+    },
+    {
+      "_comment": "Question 6 — Classic urgency tactic",
+      "id": 6,
+      "question": "This offer expires in 60 seconds! How quickly will you act?",
+      "choices": [
+        "Right now!",
+        "In a few seconds",
+        "I need more time",
+        "Already done!"
+      ]
+    }
+  ]
+}

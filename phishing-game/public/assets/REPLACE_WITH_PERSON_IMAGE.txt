@@ -1,0 +1,9 @@
+PLACEHOLDER — Replace this file with your actual person image.
+
+Instructions:
+1. Delete this file.
+2. Add your image as: public/assets/person.jpg  (or .png, .webp, etc.)
+3. Update data/config.json -> site.personImage to match the filename.
+
+The image will be revealed to players after they close the popup.
+It should be a photo of a recognizable person that serves as the puzzle answer.

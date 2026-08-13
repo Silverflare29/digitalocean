@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!--
+    ============================================================
+    index.html — Phishing Simulation Main Page
+    ============================================================
+    This is the page players land on. It:
+      1. Shows a full-screen fake "malicious ad" popup on load
+      2. The popup contains a quiz game (questions from /api/questions)
+      3. The popup has a tiny ✕ button in the top-right corner
+      4. Closing the popup reveals the mystery person image
+      5. Every key button click POSTs to /api/click to increment counters
+      6. Every quiz answer submission randomizes the URL (no reload needed —
+         we use history.pushState so the page state is preserved)
+
+    All text/image content is driven by /api/config (data/config.json).
+    All questions are driven by /api/questions (data/questions.json).
+
+    Design: pink, hearts, minimal, sleek, bright — mobile-only.
+    ============================================================
+  -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ff6b9d" />
+  <title>HeartBeat Rewards 💗</title>
+
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pink-primary   : #ff6b9d;   /* Main brand pink          */
+      --pink-light     : #ffd6e7;   /* Light pink backgrounds   */
+      --pink-pale      : #fff0f6;   /* Pale pink page bg        */
+      --pink-dark      : #c2185b;   /* Darker pink for accents  */
+      --pink-btn       : #ff4081;   /* CTA button pink          */
+      --white          : #ffffff;
+      --text-dark      : #3d0027;   /* Near-black for body text */
+      --text-muted     : #b06080;
+      --radius         : 18px;
+      --radius-sm      : 10px;
+      --shadow         : 0 8px 32px rgba(255, 107, 157, 0.18);
+    }
+
+    html, body {
+      height        : 100%;
+      width         : 100%;
+      overflow-x    : hidden;
+      background    : var(--pink-pale);
+      font-family   : -apple-system, "Segoe UI", system-ui, sans-serif;
+      color         : var(--text-dark);
+      touch-action  : manipulation; /* Removes 300ms tap delay on mobile */
+    }
+
+    /* ── Desktop block screen — mobile only rule ── */
+    #desktop-block {
+      display       : none;
+      position      : fixed;
+      inset         : 0;
+      background    : var(--pink-pale);
+      z-index       : 9999;
+      flex-direction: column;
+      align-items   : center;
+      justify-content: center;
+      padding       : 40px;
+      text-align    : center;
+    }
+    #desktop-block h1 { font-size: 2rem; color: var(--pink-primary); margin-bottom: 12px; }
+    #desktop-block p  { color: var(--text-muted); font-size: 1rem; }
+
+    /* Show desktop block on non-mobile screens */
+    @media (min-width: 768px) {
+      #desktop-block { display: flex; }
+    }
+
+    /* ── Main page layout ── */
+    #main-page {
+      min-height    : 100vh;
+      display       : flex;
+      flex-direction: column;
+      align-items   : center;
+      padding       : 0 0 48px;
+    }
+
+    /* ── Site header ── */
+    #site-header {
+      width         : 100%;
+      background    : linear-gradient(135deg, var(--pink-primary) 0%, var(--pink-dark) 100%);
+      color         : var(--white);
+      text-align    : center;
+      padding       : 28px 20px 20px;
+    }
+    #site-header h1  { font-size: 1.6rem; letter-spacing: 0.5px; }
+    #site-header p   { font-size: 0.9rem; margin-top: 6px; opacity: 0.9; }
+
+    /* ── Person reveal card ── */
+    #reveal-section {
+      width         : calc(100% - 32px);
+      max-width     : 420px;
+      margin-top    : 28px;
+      background    : var(--white);
+      border-radius : var(--radius);
+      box-shadow    : var(--shadow);
+      overflow      : hidden;
+      text-align    : center;
+      /* Hidden until popup is closed */
+      opacity       : 0;
+      transform     : translateY(20px);
+      transition    : opacity 0.5s ease, transform 0.5s ease;
+    }
+    #reveal-section.visible {
+      opacity   : 1;
+      transform : translateY(0);
+    }
+    #reveal-caption {
+      padding       : 16px;
+      font-size     : 1rem;
+      font-weight   : 600;
+      color         : var(--pink-dark);
+      background    : var(--pink-light);
+    }
+    #person-img {
+      width         : 100%;
+      display       : block;
+      object-fit    : cover;
+      max-height    : 360px;
+    }
+    #person-alt {
+      padding       : 14px;
+      font-size     : 0.95rem;
+      color         : var(--text-muted);
+    }
+
+    /* ══════════════════════════════════════════
+       POPUP OVERLAY (Fake malicious ad)
+       ══════════════════════════════════════════ */
+    #popup-overlay {
+      position      : fixed;
+      inset         : 0;
+      background    : rgba(60, 0, 30, 0.55);  /* Dark pink-tinted backdrop */
+      z-index       : 1000;
+      display       : flex;
+      align-items   : center;
+      justify-content: center;
+      padding       : 16px;
+      backdrop-filter: blur(3px);
+    }
+    #popup-overlay.hidden {
+      display: none;
+    }
+
+    /* ── Popup card ── */
+    #popup-card {
+      position      : relative;
+      width         : 100%;
+      max-width     : 420px;
+      max-height    : 90vh;
+      background    : var(--white);
+      border-radius : var(--radius);
+      box-shadow    : 0 16px 64px rgba(194, 24, 91, 0.35);
+      overflow-y    : auto;
+      overflow-x    : hidden;
+      /* Subtle pink glow border */
+      border        : 2px solid var(--pink-primary);
+      /* Scrollbar styling */
+      scrollbar-width: thin;
+      scrollbar-color: var(--pink-light) transparent;
+    }
+
+    /* ── Popup close button — intentionally tiny & hard to see ── */
+    #popup-close {
+      position      : absolute;
+      top           : 6px;
+      right         : 8px;
+      background    : transparent;
+      border        : none;
+      cursor        : pointer;
+      color         : #ddd;          /* Near-invisible color */
+      line-height   : 1;
+      padding       : 2px 4px;
+      z-index       : 10;
+      /* Font size is set dynamically from config (popup.closeSizeHint) */
+    }
+    #popup-close:hover { color: var(--text-muted); }
+
+    /* ── Popup header banner ── */
+    #popup-header {
+      background    : linear-gradient(135deg, var(--pink-primary) 0%, var(--pink-dark) 100%);
+      color         : var(--white);
+      text-align    : center;
+      padding       : 28px 24px 20px;
+    }
+    #popup-header .popup-badge {
+      display       : inline-block;
+      background    : #fff3;
+      border-radius : 20px;
+      padding       : 4px 14px;
+      font-size     : 0.7rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom : 10px;
+    }
+    #popup-title    { font-size: 1.25rem; font-weight: 800; line-height: 1.3; }
+    #popup-subtitle { font-size: 0.88rem; margin-top: 8px; opacity: 0.92; }
+
+    /* ── Popup body (shared container for name screen + quiz screen) ── */
+    #popup-body { padding: 24px 20px; }
+
+    /* ── Name entry screen ── */
+    #name-screen { display: flex; flex-direction: column; gap: 14px; }
+    #name-prompt  { font-size: 1rem; font-weight: 700; color: var(--pink-dark); text-align: center; }
+
+    .input-field {
+      width         : 100%;
+      padding       : 14px 16px;
+      border        : 2px solid var(--pink-light);
+      border-radius : var(--radius-sm);
+      font-size     : 0.95rem;
+      outline       : none;
+      transition    : border-color 0.2s;
+      font-family   : inherit;
+    }
+    .input-field:focus { border-color: var(--pink-primary); }
+
+    /* ── Primary CTA button (used for start + submit) ── */
+    .cta-btn {
+      width         : 100%;
+      padding       : 16px;
+      background    : linear-gradient(135deg, var(--pink-btn) 0%, var(--pink-dark) 100%);
+      color         : var(--white);
+      border        : none;
+      border-radius : var(--radius-sm);
+      font-size     : 1rem;
+      font-weight   : 800;
+      cursor        : pointer;
+      letter-spacing: 0.3px;
+      box-shadow    : 0 4px 16px rgba(255, 64, 129, 0.35);
+      transition    : transform 0.15s, box-shadow 0.15s;
+      touch-action  : manipulation;
+    }
+    .cta-btn:active {
+      transform  : scale(0.97);
+      box-shadow : 0 2px 8px rgba(255, 64, 129, 0.2);
+    }
+
+    /* ── Quiz screen ── */
+    #quiz-screen { display: none; flex-direction: column; gap: 16px; }
+
+    #quiz-greeting { font-size: 0.9rem; color: var(--text-muted); text-align: center; }
+
+    #quiz-progress {
+      display       : flex;
+      align-items   : center;
+      gap           : 10px;
+      font-size     : 0.8rem;
+      color         : var(--text-muted);
+    }
+    #quiz-progress-bar-wrap {
+      flex          : 1;
+      height        : 6px;
+      background    : var(--pink-light);
+      border-radius : 3px;
+      overflow      : hidden;
+    }
+    #quiz-progress-bar {
+      height        : 100%;
+      background    : var(--pink-primary);
+      border-radius : 3px;
+      transition    : width 0.4s ease;
+      width         : 0%;
+    }
+
+    #question-text {
+      font-size     : 1rem;
+      font-weight   : 700;
+      color         : var(--text-dark);
+      line-height   : 1.5;
+    }
+
+    /* ── Choice radio buttons ── */
+    .choices-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .choice-item  { }
+    .choice-label {
+      display       : flex;
+      align-items   : center;
+      gap           : 12px;
+      padding       : 13px 16px;
+      background    : var(--pink-pale);
+      border        : 2px solid var(--pink-light);
+      border-radius : var(--radius-sm);
+      cursor        : pointer;
+      font-size     : 0.92rem;
+      transition    : border-color 0.2s, background 0.2s;
+    }
+    .choice-label:has(input:checked) {
+      border-color : var(--pink-primary);
+      background   : var(--pink-light);
+    }
+    .choice-label input[type="radio"] {
+      accent-color  : var(--pink-primary);
+      width         : 18px;
+      height        : 18px;
+      flex-shrink   : 0;
+    }
+
+    /* ── Feedback message after submit ── */
+    #feedback-msg {
+      text-align    : center;
+      font-weight   : 700;
+      font-size     : 0.95rem;
+      color         : #2e7d32;      /* Green for "correct" */
+      background    : #e8f5e9;
+      border        : 1px solid #a5d6a7;
+      border-radius : var(--radius-sm);
+      padding       : 12px;
+      display       : none;
+    }
+
+    /* ── Final message after all questions ── */
+    #final-msg {
+      text-align    : center;
+      padding       : 20px 0 4px;
+      font-size     : 1rem;
+      font-weight   : 700;
+      color         : var(--pink-dark);
+      display       : none;
+    }
+    #final-loading {
+      display       : none;
+      text-align    : center;
+      margin-top    : 10px;
+    }
+    /* Simple loading dots animation */
+    .dot-flashing {
+      display       : inline-block;
+      width         : 8px;
+      height        : 8px;
+      border-radius : 50%;
+      background    : var(--pink-primary);
+      animation     : dotFlash 1s infinite alternate;
+      margin        : 0 3px;
+    }
+    .dot-flashing:nth-child(2) { animation-delay: 0.2s; }
+    .dot-flashing:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes dotFlash {
+      0%   { opacity: 0.2; transform: scale(0.8); }
+      100% { opacity: 1;   transform: scale(1.1); }
+    }
+
+    /* ── Floating hearts decoration ── */
+    .hearts-bg {
+      position      : fixed;
+      inset         : 0;
+      pointer-events: none;
+      overflow      : hidden;
+      z-index       : 0;
+    }
+    .heart {
+      position      : absolute;
+      bottom        : -30px;
+      font-size     : 1.2rem;
+      opacity       : 0.12;
+      animation     : floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(0)   rotate(0deg);   opacity: 0.12; }
+      100% { transform: translateY(-110vh) rotate(20deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!--
+    ── Desktop block screen ──
+    Shown only on screens wider than 768px.
+    Players must use a mobile device.
+  -->
+  <div id="desktop-block" aria-hidden="true">
+    <h1>💗 Mobile Only</h1>
+    <p>This experience is designed for mobile devices only.<br>Please open this link on your phone.</p>
+  </div>
+
+  <!-- ── Floating hearts decoration (purely visual) ── -->
+  <div class="hearts-bg" id="hearts-bg" aria-hidden="true"></div>
+
+  <!-- ── Main page (revealed after popup is closed) ── -->
+  <div id="main-page">
+
+    <header id="site-header">
+      <!-- Text is populated by JS from config -->
+      <h1 id="site-name">💗 HeartBeat Rewards</h1>
+      <p  id="site-tagline">Claim your exclusive reward now!</p>
+    </header>
+
+    <!-- Person image card — fades in after popup close -->
+    <section id="reveal-section" role="main">
+      <div id="reveal-caption">🎉 You closed the ad! Now... do you recognize this person?</div>
+      <img id="person-img" src="" alt="" />
+      <div id="person-alt"></div>
+    </section>
+
+  </div><!-- /#main-page -->
+
+
+  <!-- ══════════════════════════════════════════════════
+       POPUP OVERLAY — Fake malicious ad
+       This sits on top of everything on page load.
+       ══════════════════════════════════════════════════ -->
+  <div id="popup-overlay" role="dialog" aria-modal="true" aria-label="Popup notification">
+
+    <div id="popup-card">
+
+      <!--
+        Close button — intentionally tiny and hard to spot.
+        Font size is set from config.popup.closeSizeHint.
+        Clicking this triggers the "close popup" flow and
+        reveals the main page content.
+      -->
+      <button id="popup-close" aria-label="Close"
+              title="Close this popup"><!-- text injected by JS --></button>
+
+      <!-- Pink gradient header -->
+      <div id="popup-header">
+        <div class="popup-badge">⚡ EXCLUSIVE OFFER ⚡</div>
+        <h2 id="popup-title">Loading...</h2>
+        <p  id="popup-subtitle"></p>
+      </div>
+
+      <!-- Popup body — switches between name screen and quiz screen -->
+      <div id="popup-body">
+
+        <!-- ── Screen 1: Name entry ── -->
+        <div id="name-screen">
+          <p id="name-prompt">Enter your name to claim your reward</p>
+          <input
+            type="text"
+            id="name-input"
+            class="input-field"
+            placeholder="Your full name..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <!--
+            Start button:
+            - Increments "startButton" click counter via /api/click
+            - Transitions to quiz screen
+          -->
+          <button class="cta-btn" id="start-btn">🎁 CLAIM MY FREE GIFT NOW</button>
+        </div><!-- /#name-screen -->
+
+        <!-- ── Screen 2: Quiz ── -->
+        <div id="quiz-screen">
+
+          <p id="quiz-greeting"></p>
+
+          <!-- Progress indicator -->
+          <div id="quiz-progress">
+            <span id="progress-label">1 / ?</span>
+            <div id="quiz-progress-bar-wrap">
+              <div id="quiz-progress-bar"></div>
+            </div>
+          </div>
+
+          <!-- Question text -->
+          <p id="question-text"></p>
+
+          <!-- Radio choices — built dynamically per question -->
+          <ul class="choices-list" id="choices-list" role="radiogroup"></ul>
+
+          <!-- Feedback shown briefly after each submission -->
+          <div id="feedback-msg" role="alert"></div>
+
+          <!-- Final completion message -->
+          <p id="final-msg"></p>
+          <div id="final-loading" aria-live="polite">
+            <span class="dot-flashing"></span>
+            <span class="dot-flashing"></span>
+            <span class="dot-flashing"></span>
+          </div>
+
+          <!--
+            Submit button:
+            - Increments "answerSubmit" click counter via /api/click
+            - Shows generic "You got it right!" regardless of answer
+            - Randomizes the URL path (history.pushState — no reload)
+            - After the last question, shows the final message
+          -->
+          <button class="cta-btn" id="submit-btn">Submit Answer ✓</button>
+
+        </div><!-- /#quiz-screen -->
+
+      </div><!-- /#popup-body -->
+    </div><!-- /#popup-card -->
+  </div><!-- /#popup-overlay -->
+
+
+  <!--
+    ══════════════════════════════════════════════════════
+    Main JavaScript
+    All logic lives here — no external JS files needed.
+    ══════════════════════════════════════════════════════
+  -->
+  <script>
+    /**
+     * Phishing Simulation — Main Page Script
+     *
+     * Execution flow:
+     *  1. Fetch /api/config and /api/questions from the server
+     *  2. Render the popup with correct text/settings
+     *  3. Spawn floating hearts in the background
+     *  4. Handle the name-entry → quiz → completion flow
+     *  5. On each key button click, POST /api/click
+     *  6. On each answer submit, push a random URI via history.pushState
+     *  7. On popup close, reveal the mystery person image
+     */
+
+    "use strict";
+
+    // ── Module: State ─────────────────────────────────────────
+    // Single source of truth for the current UI state
+    const State = {
+      config       : null,   // Loaded from /api/config
+      questions    : [],     // Loaded from /api/questions
+      playerName   : "",     // Entered by the player
+      currentQIndex: 0,      // Index into State.questions
+      selectedChoice: null,  // Currently selected choice index
+    };
+
+    // ── Module: API ───────────────────────────────────────────
+    // Centralized fetch helpers
+
+    /**
+     * recordClick(type)
+     * POST /api/click to increment a named counter on the server.
+     * Fire-and-forget — we don't await the response in the UI flow.
+     * @param {"startButton"|"answerSubmit"} type
+     */
+    function recordClick(type) {
+      fetch("/api/click", {
+        method  : "POST",
+        headers : { "Content-Type": "application/json" },
+        body    : JSON.stringify({ type }),
+      }).catch(() => { /* Network errors silently ignored — game still plays */ });
+    }
+
+    // ── Module: URL Randomizer ────────────────────────────────
+    /**
+     * pushRandomUri()
+     * Pushes a new randomized URI path to the browser history
+     * using history.pushState — so the page does NOT reload.
+     * The URL looks suspicious (long random string).
+     * Length and charset come from config.url.
+     */
+    function pushRandomUri() {
+      if (!State.config) return;
+      const { uriLength, uriCharset } = State.config.url;
+      let random = "";
+      for (let i = 0; i < uriLength; i++) {
+        random += uriCharset.charAt(Math.floor(Math.random() * uriCharset.length));
+      }
+      // Push without reloading the page
+      history.pushState({}, "", "/" + random);
+    }
+
+    // ── Module: Floating Hearts ───────────────────────────────
+    /**
+     * spawnHearts()
+     * Creates animated floating heart elements in the background.
+     * Pure decoration — doesn't affect game logic.
+     */
+    function spawnHearts() {
+      const container = document.getElementById("hearts-bg");
+      const heartChars = ["♥", "💗", "♡", "💕", "💖"];
+      const count = 12;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "heart";
+        el.textContent = heartChars[i % heartChars.length];
+        // Random horizontal position
+        el.style.left = (Math.random() * 100) + "vw";
+        // Stagger the animation start times
+        const duration = 8 + Math.random() * 12;
+        const delay    = Math.random() * 10;
+        el.style.animationDuration = duration + "s";
+        el.style.animationDelay   = delay + "s";
+        el.style.fontSize = (0.8 + Math.random() * 1.2) + "rem";
+        container.appendChild(el);
+      }
+    }
+
+    // ── Module: Popup — Name Screen ───────────────────────────
+    /**
+     * renderNameScreen()
+     * Populates the name-entry screen UI from config.
+     */
+    function renderNameScreen() {
+      const cfg = State.config.quiz;
+      document.getElementById("name-prompt").textContent       = cfg.namePrompt;
+      document.getElementById("name-input").placeholder        = cfg.namePlaceholder;
+      document.getElementById("start-btn").textContent         = cfg.startButtonLabel;
+    }
+
+    // ── Module: Popup — Quiz Screen ───────────────────────────
+    /**
+     * renderQuestion(index)
+     * Renders the question at the given index into the quiz screen UI.
+     * @param {number} index - Zero-based index into State.questions
+     */
+    function renderQuestion(index) {
+      const q        = State.questions[index];
+      const total    = State.questions.length;
+      const progress = ((index) / total) * 100;
+
+      // Update progress
+      document.getElementById("progress-label").textContent   = `${index + 1} / ${total}`;
+      document.getElementById("quiz-progress-bar").style.width = progress + "%";
+
+      // Question text
+      document.getElementById("question-text").textContent = q.question;
+
+      // Build radio choices
+      const list = document.getElementById("choices-list");
+      list.innerHTML = ""; // Clear previous choices
+      State.selectedChoice = null; // Reset selection
+
+      q.choices.forEach((choice, i) => {
+        const li    = document.createElement("li");
+        li.className = "choice-item";
+
+        const label = document.createElement("label");
+        label.className = "choice-label";
+
+        const radio = document.createElement("input");
+        radio.type  = "radio";
+        radio.name  = "quiz-choice";
+        radio.value = i;
+        radio.addEventListener("change", () => {
+          State.selectedChoice = i;
+        });
+
+        label.appendChild(radio);
+        label.appendChild(document.createTextNode(choice));
+        li.appendChild(label);
+        list.appendChild(li);
+      });
+
+      // Reset feedback & submit button visibility
+      const feedbackEl = document.getElementById("feedback-msg");
+      feedbackEl.style.display = "none";
+      feedbackEl.textContent   = "";
+
+      document.getElementById("submit-btn").style.display = "";
+      document.getElementById("final-msg").style.display  = "none";
+      document.getElementById("final-loading").style.display = "none";
+    }
+
+    /**
+     * showFeedback()
+     * Briefly shows the "You got it right!" message after a submit.
+     * Duration is from config.quiz.feedbackDuration (ms).
+     * @returns {Promise} Resolves after the feedback duration.
+     */
+    function showFeedback() {
+      return new Promise(resolve => {
+        const el = document.getElementById("feedback-msg");
+        el.textContent   = State.config.quiz.correctFeedback;
+        el.style.display = "block";
+        setTimeout(() => {
+          el.style.display = "none";
+          resolve();
+        }, State.config.quiz.feedbackDuration);
+      });
+    }
+
+    /**
+     * showFinalMessage()
+     * Replaces the submit button with the completion message.
+     */
+    function showFinalMessage() {
+      document.getElementById("submit-btn").style.display      = "none";
+      document.getElementById("final-msg").textContent         = State.config.quiz.finalMessage;
+      document.getElementById("final-msg").style.display       = "block";
+      document.getElementById("final-loading").style.display   = "block";
+    }
+
+    // ── Module: Popup — Close handler ─────────────────────────
+    /**
+     * closePopup()
+     * Hides the popup overlay and reveals the main page content.
+     * This is the key "aha moment" — the player sees the mystery person.
+     */
+    function closePopup() {
+      document.getElementById("popup-overlay").classList.add("hidden");
+
+      // Reveal the mystery person section with a smooth fade-in
+      const section = document.getElementById("reveal-section");
+      section.classList.add("visible");
+
+      // Scroll to top so the reveal is visible
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ── Module: Event Listeners ───────────────────────────────
+    /**
+     * setupEventListeners()
+     * Attaches all button click handlers after the DOM is ready
+     * and config/questions are loaded.
+     */
+    function setupEventListeners() {
+      // ── Close button (tiny ✕) ──
+      document.getElementById("popup-close").addEventListener("click", closePopup);
+
+      // ── Start button ──
+      document.getElementById("start-btn").addEventListener("click", () => {
+        const nameInput = document.getElementById("name-input");
+        const name      = nameInput.value.trim();
+
+        if (!name) {
+          // Gentle validation — highlight the input
+          nameInput.style.borderColor = "var(--pink-btn)";
+          nameInput.focus();
+          return;
+        }
+
+        State.playerName = name;
+
+        // ✦ Record click (this is the "got phished" counter!)
+        recordClick("startButton");
+
+        // Switch from name screen to quiz screen
+        document.getElementById("name-screen").style.display  = "none";
+        document.getElementById("quiz-screen").style.display  = "flex";
+
+        // Greet the player by name
+        document.getElementById("quiz-greeting").textContent =
+          `Hey ${State.playerName}! 💗 Answer these quick questions to claim your reward!`;
+
+        // Render the first question
+        State.currentQIndex = 0;
+        renderQuestion(0);
+      });
+
+      // ── Submit answer button ──
+      document.getElementById("submit-btn").addEventListener("click", async () => {
+        // Don't allow submitting without a selection
+        if (State.selectedChoice === null) {
+          // Briefly shake the question — visual feedback
+          const q = document.getElementById("question-text");
+          q.style.color = "var(--pink-btn)";
+          setTimeout(() => { q.style.color = ""; }, 600);
+          return;
+        }
+
+        // ✦ Record click (tracks every answer submission)
+        recordClick("answerSubmit");
+
+        // ✦ Randomize the URL (suspicious-looking URI)
+        pushRandomUri();
+
+        // Show "You got it right!" feedback
+        await showFeedback();
+
+        // Advance to next question or finish
+        State.currentQIndex++;
+        if (State.currentQIndex < State.questions.length) {
+          renderQuestion(State.currentQIndex);
+        } else {
+          showFinalMessage();
+        }
+      });
+    }
+
+    // ── Module: Init ──────────────────────────────────────────
+    /**
+     * init()
+     * Main entry point. Fetches config + questions, then builds the UI.
+     */
+    async function init() {
+      try {
+        // Fetch config and questions in parallel
+        const [configRes, questionsRes] = await Promise.all([
+          fetch("/api/config"),
+          fetch("/api/questions"),
+        ]);
+
+        State.config    = await configRes.json();
+        const qData     = await questionsRes.json();
+        State.questions = qData.questions;
+
+        // ── Apply config to DOM ──
+
+        // Site header
+        document.title = State.config.site.name + " 💗";
+        document.getElementById("site-name").textContent    = "💗 " + State.config.site.name;
+        document.getElementById("site-tagline").textContent = State.config.site.tagline;
+
+        // Reveal section
+        document.getElementById("reveal-caption").textContent = State.config.site.revealCaption;
+        const img = document.getElementById("person-img");
+        img.src   = State.config.site.personImage;
+        img.alt   = State.config.site.personAlt;
+        document.getElementById("person-alt").textContent    = State.config.site.personAlt;
+
+        // Popup header
+        document.getElementById("popup-title").textContent    = State.config.popup.title;
+        document.getElementById("popup-subtitle").textContent = State.config.popup.subtitle;
+
+        // Close button — tiny font size from config
+        const closeBtn = document.getElementById("popup-close");
+        closeBtn.textContent  = State.config.popup.xLabel;
+        closeBtn.style.fontSize = State.config.popup.closeSizeHint;
+
+        // Name screen
+        renderNameScreen();
+
+        // ── Start decorations ──
+        spawnHearts();
+
+        // ── Attach event handlers ──
+        setupEventListeners();
+
+      } catch (err) {
+        console.error("Failed to initialize game:", err);
+      }
+    }
+
+    // Kick off when DOM is ready
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+
+</body>
+</html>
