@@ -3,7 +3,7 @@
 
   "site": {
     "_comment_name": "The display name shown in the browser tab and page header.",
-    "name": "HeartBeat Rewards",
+    "name": "CanIKonek?",
 
     "_comment_tagline": "Subtitle shown under the site name on the main page.",
     "tagline": "Claim your exclusive reward now! 💗",
@@ -22,10 +22,10 @@
     "_comment": "Controls the fake malicious ad popup that covers the page on load.",
 
     "_comment_title": "Big headline inside the popup.",
-    "title": "🎀 CONGRATULATIONS! You've been selected!",
+    "title": "The Digital Ocean Game",
 
     "_comment_subtitle": "Smaller text under the headline.",
-    "subtitle": "You are our 1,000,000th visitor! Claim your FREE gift below 💝",
+    "subtitle": "Please input your name to start the game.",
 
     "_comment_closeSizeHint": "CSS font-size for the close button — keep it tiny to make it hard to find.",
     "closeSizeHint": "8px",
@@ -38,7 +38,7 @@
     "_comment": "Controls the quiz flow inside the popup.",
 
     "_comment_namePrompt": "Heading shown on the name-entry screen.",
-    "namePrompt": "Enter your name to claim your reward",
+    "namePrompt": "Enter your name to start",
 
     "_comment_namePlaceholder": "Placeholder text inside the name input.",
     "namePlaceholder": "Your full name...",

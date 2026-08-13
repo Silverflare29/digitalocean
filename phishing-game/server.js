@@ -42,14 +42,26 @@ const QUESTIONS_PATH = path.join(__dirname, "data", config.quiz.questionsFile);
 const questionsData  = JSON.parse(fs.readFileSync(QUESTIONS_PATH, "utf8"));
 
 // ── In-memory click counter ───────────────────────────────────
-// This object holds cumulative click totals across all events.
-// It resets when the server restarts. For persistence across restarts,
-// you could write/read a counter.json file — see EXTENDING.md section
-// in README.md.
+// Resets on server restart. See README.md > Extending for persistence tips.
 const counters = {
-  startButtonClicks : 0,  // How many players clicked "Claim My Gift"
-  answerSubmits     : 0,  // Total answer submit button clicks (all players, all questions)
+  startButtonClicks : 0,  // How many players clicked "Continue" (got phished)
+  answerSubmits     : 0,  // Total quiz answer submits across all players
   totalClicks       : 0,  // Grand total of all tracked clicks
+};
+
+// ── Active user tracking ──────────────────────────────────────
+// Counts Socket.IO connections from the player page (not admin).
+// Increments on connect, decrements on disconnect.
+// Broadcast to admin room on every change.
+let activeUsers = 0;
+
+// ── Session stats (since last reset) ─────────────────────────
+// Records the timestamp of the first ever click and the last click
+// so the admin can see session duration.
+const sessionStats = {
+  firstClickAt : null,   // ISO timestamp of first recorded click
+  lastClickAt  : null,   // ISO timestamp of most recent click
+  resetAt      : new Date().toISOString(), // When counters were last reset
 };
 
 // ── Express app setup ─────────────────────────────────────────
@@ -149,16 +161,59 @@ app.post("/api/click", (req, res) => {
   counters[counterKey]++;
   counters.totalClicks++;
 
-  // Broadcast updated counters to every connected admin dashboard
-  io.to("admin-room").emit("counters:update", { ...counters });
+  // Update session timestamps
+  const now = new Date().toISOString();
+  if (!sessionStats.firstClickAt) sessionStats.firstClickAt = now;
+  sessionStats.lastClickAt = now;
+
+  // Broadcast updated payload to every connected admin dashboard
+  io.to("admin-room").emit("counters:update", buildAdminPayload());
 
   res.json({ ok: true, counters: { ...counters } });
 });
 
+// ── API: Reset all counters (admin only) ──────────────────────
+/**
+ * POST /api/reset
+ * Zeros out all counters and session stats.
+ * Requires an active admin session.
+ * Broadcasts the reset to all connected admin dashboards.
+ */
+app.post("/api/reset", requireAdminSession, (req, res) => {
+  // Zero all counters
+  counters.startButtonClicks = 0;
+  counters.answerSubmits     = 0;
+  counters.totalClicks       = 0;
+
+  // Reset session stats
+  sessionStats.firstClickAt = null;
+  sessionStats.lastClickAt  = null;
+  sessionStats.resetAt      = new Date().toISOString();
+
+  // Broadcast the reset to all admin dashboard clients
+  io.to("admin-room").emit("counters:update", buildAdminPayload());
+
+  res.json({ ok: true });
+});
+
 // ── API: Get current counter values (for admin dashboard init) ─
 app.get("/api/counters", requireAdminSession, (req, res) => {
-  res.json({ counters: { ...counters } });
+  res.json(buildAdminPayload());
 });
+
+/**
+ * buildAdminPayload()
+ * Assembles the full data object sent to the admin dashboard.
+ * Centralised so /api/counters, /api/reset, and Socket.IO
+ * all send the exact same shape.
+ */
+function buildAdminPayload() {
+  return {
+    counters     : { ...counters },
+    activeUsers,
+    sessionStats : { ...sessionStats },
+  };
+}
 
 // ── Admin dashboard routes ────────────────────────────────────
 
@@ -204,20 +259,43 @@ app.post(config.admin.dashboardPath + "/logout", (req, res) => {
 
 // ── Socket.IO connection handler ──────────────────────────────
 io.on("connection", (socket) => {
+
   /**
-   * When an admin client connects and authenticates, they send an
-   * "admin:join" event with the dashboard path as a token.
-   * We use this simple token check before adding them to the admin room.
+   * Player connections — tracked as "active users".
+   * Every new connection increments activeUsers.
+   * We use a socket flag (socket.isAdmin) to avoid counting admins.
+   */
+  socket.isAdmin = false;
+
+  // Assume player until proven admin — increment active users
+  activeUsers++;
+  io.to("admin-room").emit("counters:update", buildAdminPayload());
+
+  /**
+   * When an admin client authenticates, they send "admin:join"
+   * with the secret dashboard path as a token.
+   * We move them to the admin room and un-count them from activeUsers.
    */
   socket.on("admin:join", (token) => {
     if (token === config.admin.dashboardPath) {
+      if (!socket.isAdmin) {
+        socket.isAdmin = true;
+        // Un-count this connection from active players
+        activeUsers = Math.max(0, activeUsers - 1);
+      }
       socket.join("admin-room");
-      // Immediately send current counter values to the newly-joined admin
-      socket.emit("counters:update", { ...counters });
+      // Send current full state immediately to this admin
+      socket.emit("counters:update", buildAdminPayload());
     }
   });
 
-  // No special handling needed for player disconnects
+  // On disconnect — decrement active users (players only)
+  socket.on("disconnect", () => {
+    if (!socket.isAdmin) {
+      activeUsers = Math.max(0, activeUsers - 1);
+      io.to("admin-room").emit("counters:update", buildAdminPayload());
+    }
+  });
 });
 
 // ── Helper: admin session guard middleware ────────────────────

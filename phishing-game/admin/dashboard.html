@@ -5,25 +5,20 @@
     ============================================================
     dashboard.html — Admin Real-Time Dashboard
     ============================================================
-    This page is served at the secret URI defined in:
-      data/config.json > admin.dashboardPath
+    Access: served at the secret URI defined in config.json > admin.dashboardPath
+    Protected by: login form → express-session cookie
 
-    Features:
-      - Login wall: username + password from config.json
-      - Real-time click counters via Socket.IO WebSocket
-      - Auto-reconnects if the server restarts
-      - "Last updated" timestamp refreshes on every counter event
-      - Logout button destroys the session
+    What you can monitor here:
+      - Active users (live Socket.IO connections on the player page)
+      - Total clicks (grand total of all tracked events)
+      - "Got phished" count (start button clicks = people who entered their name)
+      - Answer submit count (total quiz answer submissions)
+      - Session start time, last activity, and reset timestamp
+      - Live event feed (timestamped log of every event)
 
-    Security notes:
-      - This file is served from /admin/ directory (not /public/)
-        so it is NOT served by the static middleware — only via
-        the explicit route in server.js.
-      - The Socket.IO admin:join event uses the dashboardPath as a
-        token so random clients can't receive counter broadcasts.
-      - HTTPS is handled by Render.com (or your reverse proxy).
-
-    Design: matches the pink hearts theme of the main site.
+    Controls:
+      - RESET button: zeros all counters and session stats (POST /api/reset)
+      - Sign Out: destroys the admin session
     ============================================================
   -->
   <meta charset="UTF-8" />
@@ -32,7 +27,6 @@
   <title>Admin Dashboard 🔒</title>
 
   <style>
-    /* ── Reset & base ── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
@@ -49,6 +43,10 @@
       --shadow       : 0 8px 32px rgba(255, 107, 157, 0.18);
       --green        : #2e7d32;
       --green-light  : #e8f5e9;
+      --red          : #c62828;
+      --red-light    : #ffebee;
+      --orange       : #e65100;
+      --orange-light : #fff3e0;
     }
 
     html, body {
@@ -58,16 +56,15 @@
       color       : var(--text-dark);
     }
 
-    /* ── Layout container ── */
     .container {
-      max-width  : 680px;
-      margin     : 0 auto;
-      padding    : 24px 20px 48px;
+      max-width : 720px;
+      margin    : 0 auto;
+      padding   : 24px 20px 48px;
     }
 
     /* ══════════════════════════════════════
        LOGIN PANEL
-       ══════════════════════════════════════ */
+    ══════════════════════════════════════ */
     #login-panel {
       min-height     : 100vh;
       display        : flex;
@@ -103,11 +100,11 @@
     }
 
     .form-label {
-      font-size   : 0.8rem;
-      font-weight : 600;
-      color       : var(--text-muted);
+      font-size    : 0.8rem;
+      font-weight  : 600;
+      color        : var(--text-muted);
       margin-bottom: 4px;
-      display     : block;
+      display      : block;
     }
 
     .form-input {
@@ -132,11 +129,8 @@
       font-size     : 0.95rem;
       font-weight   : 700;
       cursor        : pointer;
-      transition    : opacity 0.15s;
     }
-    .login-btn:hover { opacity: 0.92; }
 
-    /* Error message shown on bad credentials */
     #login-error {
       background    : #ffeef0;
       border        : 1px solid #f5c6cb;
@@ -149,7 +143,7 @@
 
     /* ══════════════════════════════════════
        DASHBOARD PANEL
-       ══════════════════════════════════════ */
+    ══════════════════════════════════════ */
     #dashboard-panel { display: none; }
 
     /* ── Top bar ── */
@@ -160,31 +154,52 @@
       display       : flex;
       align-items   : center;
       justify-content: space-between;
+      gap           : 12px;
+      flex-wrap     : wrap;
     }
-    #dash-header h1    { font-size: 1.2rem; }
-    #dash-header p     { font-size: 0.78rem; margin-top: 2px; opacity: 0.85; }
+    #dash-header h1 { font-size: 1.15rem; }
+    #dash-header p  { font-size: 0.78rem; margin-top: 2px; opacity: 0.85; }
 
-    #logout-btn {
-      background    : rgba(255,255,255,0.2);
+    #header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    /* Reset button — prominent red/orange so admin notices it */
+    #reset-btn {
+      background    : rgba(255,255,255,0.15);
       color         : var(--white);
-      border        : 1px solid rgba(255,255,255,0.4);
+      border        : 1px solid rgba(255,255,255,0.5);
+      border-radius : var(--radius-sm);
+      padding       : 8px 16px;
+      font-size     : 0.82rem;
+      font-weight   : 700;
+      cursor        : pointer;
+      font-family   : inherit;
+      transition    : background 0.15s;
+      letter-spacing: 0.3px;
+    }
+    #reset-btn:hover  { background: rgba(255,255,255,0.28); }
+    #reset-btn:active { background: rgba(255,255,255,0.10); }
+
+    /* Logout button */
+    #logout-btn {
+      background    : transparent;
+      color         : var(--white);
+      border        : 1px solid rgba(255,255,255,0.35);
       border-radius : var(--radius-sm);
       padding       : 8px 16px;
       font-size     : 0.82rem;
       cursor        : pointer;
       font-family   : inherit;
-      transition    : background 0.15s;
     }
-    #logout-btn:hover { background: rgba(255,255,255,0.3); }
+    #logout-btn:hover { background: rgba(255,255,255,0.15); }
 
-    /* ── Connection status indicator ── */
+    /* ── Connection status ── */
     #connection-status {
-      display       : flex;
-      align-items   : center;
-      gap           : 8px;
-      font-size     : 0.82rem;
-      color         : var(--text-muted);
-      padding       : 12px 0 0;
+      display     : flex;
+      align-items : center;
+      gap         : 8px;
+      font-size   : 0.82rem;
+      color       : var(--text-muted);
+      padding-top : 12px;
     }
     .status-dot {
       width         : 9px;
@@ -195,74 +210,94 @@
     }
     .status-dot.connected    { background: var(--green); }
     .status-dot.disconnected { background: #e53935; }
-    .status-dot.connecting   {
-      background : #fb8c00;
-      animation  : pulse 1.2s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50%       { opacity: 0.3; }
-    }
+    .status-dot.connecting   { background: #fb8c00; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
 
     /* ── Counter cards grid ── */
     .cards-grid {
       display               : grid;
       grid-template-columns : 1fr 1fr;
-      gap                   : 16px;
-      margin-top            : 24px;
+      gap                   : 14px;
+      margin-top            : 22px;
     }
-    /* Total clicks card spans full width */
+    /* Full-width cards */
     .card-full { grid-column: 1 / -1; }
 
     .stat-card {
       background    : var(--white);
       border-radius : var(--radius);
       box-shadow    : var(--shadow);
-      padding       : 22px 20px;
+      padding       : 20px 18px;
       text-align    : center;
       border        : 2px solid var(--pink-light);
       transition    : border-color 0.3s;
     }
-    /* Briefly highlight card when its value updates */
+    /* Flash animation when value updates */
     .stat-card.updated {
       border-color : var(--pink-primary);
       animation    : cardPop 0.5s ease;
     }
     @keyframes cardPop {
-      0%   { transform: scale(1); }
-      40%  { transform: scale(1.03); }
-      100% { transform: scale(1); }
+      0%  { transform: scale(1); }
+      40% { transform: scale(1.03); }
+      100%{ transform: scale(1); }
     }
 
-    .stat-icon    { font-size: 2rem; margin-bottom: 8px; }
-    .stat-value   {
-      font-size   : 2.8rem;
+    .stat-icon  { font-size: 1.8rem; margin-bottom: 6px; }
+    .stat-value {
+      font-size   : 2.6rem;
       font-weight : 800;
       color       : var(--pink-primary);
       line-height : 1;
-      transition  : color 0.3s;
     }
-    .card-full .stat-value { font-size: 3.4rem; color: var(--pink-dark); }
-    .stat-label   {
-      font-size   : 0.78rem;
-      color       : var(--text-muted);
-      margin-top  : 6px;
-      font-weight : 600;
+    /* Active users card — green accent */
+    #card-active .stat-value  { color: var(--green); }
+    #card-active              { border-color: #c8e6c9; }
+
+    /* Total card — larger */
+    .card-full .stat-value    { font-size: 3.2rem; color: var(--pink-dark); }
+
+    .stat-label {
+      font-size     : 0.72rem;
+      color         : var(--text-muted);
+      margin-top    : 6px;
+      font-weight   : 600;
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
 
+    /* ── Session info strip ── */
+    #session-info {
+      margin-top    : 18px;
+      background    : var(--white);
+      border-radius : var(--radius);
+      box-shadow    : var(--shadow);
+      border        : 2px solid var(--pink-light);
+      overflow      : hidden;
+    }
+    #session-info h2 {
+      padding    : 12px 18px;
+      font-size  : 0.88rem;
+      background : var(--pink-light);
+      color      : var(--pink-dark);
+      border-bottom: 1px solid var(--pink-light);
+    }
+    .session-rows { padding: 10px 18px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .session-row  { display: flex; justify-content: space-between; font-size: 0.82rem; }
+    .session-key  { color: var(--text-muted); font-weight: 600; }
+    .session-val  { color: var(--text-dark); font-family: monospace; font-size: 0.80rem; }
+
     /* ── Last updated strip ── */
     #last-updated {
-      text-align  : center;
-      font-size   : 0.78rem;
-      color       : var(--text-muted);
-      margin-top  : 20px;
+      text-align : center;
+      font-size  : 0.78rem;
+      color      : var(--text-muted);
+      margin-top : 16px;
     }
 
     /* ── Live feed log ── */
     #feed-section {
-      margin-top    : 28px;
+      margin-top    : 22px;
       background    : var(--white);
       border-radius : var(--radius);
       box-shadow    : var(--shadow);
@@ -270,47 +305,92 @@
       overflow      : hidden;
     }
     #feed-section h2 {
-      padding       : 14px 20px;
-      font-size     : 0.9rem;
-      background    : var(--pink-light);
-      color         : var(--pink-dark);
-      border-bottom : 1px solid var(--pink-light);
+      padding      : 12px 18px;
+      font-size    : 0.88rem;
+      background   : var(--pink-light);
+      color        : var(--pink-dark);
+      border-bottom: 1px solid var(--pink-light);
     }
     #feed-log {
-      list-style    : none;
-      max-height    : 220px;
-      overflow-y    : auto;
-      padding       : 8px 0;
-      font-size     : 0.82rem;
+      list-style : none;
+      max-height : 240px;
+      overflow-y : auto;
+      padding    : 6px 0;
+      font-size  : 0.80rem;
     }
     .feed-item {
-      display       : flex;
-      gap           : 10px;
-      padding       : 7px 20px;
-      border-bottom : 1px solid var(--pink-pale);
-      color         : var(--text-muted);
+      display      : flex;
+      gap          : 10px;
+      padding      : 7px 18px;
+      border-bottom: 1px solid var(--pink-pale);
+      color        : var(--text-muted);
     }
     .feed-item:last-child { border-bottom: none; }
-    .feed-time   { color: var(--pink-primary); font-variant-numeric: tabular-nums; flex-shrink: 0; }
-    .feed-msg    { flex: 1; }
+    .feed-time { color: var(--pink-primary); font-variant-numeric: tabular-nums; flex-shrink: 0; font-family: monospace; }
+    .feed-msg  { flex: 1; }
+
+    /* Reset confirm modal */
+    #reset-confirm {
+      display        : none;
+      position       : fixed;
+      inset          : 0;
+      background     : rgba(60,0,30,0.5);
+      z-index        : 500;
+      align-items    : center;
+      justify-content: center;
+      padding        : 24px;
+    }
+    #reset-confirm.show { display: flex; }
+    #reset-modal {
+      background    : var(--white);
+      border-radius : var(--radius);
+      padding       : 28px 24px;
+      max-width     : 340px;
+      width         : 100%;
+      text-align    : center;
+      box-shadow    : 0 16px 48px rgba(194,24,91,0.25);
+    }
+    #reset-modal h2 { font-size: 1.1rem; color: var(--pink-dark); margin-bottom: 10px; }
+    #reset-modal p  { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px; }
+    .modal-btns { display: flex; gap: 12px; }
+    .modal-btn-cancel {
+      flex          : 1;
+      padding       : 12px;
+      background    : var(--pink-pale);
+      border        : 1px solid var(--pink-light);
+      border-radius : var(--radius-sm);
+      font-size     : 0.9rem;
+      cursor        : pointer;
+      font-family   : inherit;
+      color         : var(--text-dark);
+    }
+    .modal-btn-confirm {
+      flex          : 1;
+      padding       : 12px;
+      background    : linear-gradient(135deg, var(--pink-btn) 0%, var(--pink-dark) 100%);
+      border        : none;
+      border-radius : var(--radius-sm);
+      font-size     : 0.9rem;
+      font-weight   : 700;
+      cursor        : pointer;
+      color         : var(--white);
+      font-family   : inherit;
+    }
   </style>
 </head>
 <body>
 
   <!-- ══════════════════════════════════════════
        LOGIN PANEL
-       Shown when the user is not authenticated.
-       The form POSTs to /<secret-path>/login.
-       The action URL is injected by JS from config.
-       ══════════════════════════════════════════ -->
+  ══════════════════════════════════════════ -->
   <div id="login-panel">
     <div id="login-card">
       <div id="login-header">
         <h1>🔒 Admin Access</h1>
         <p>Phishing Game — Control Panel</p>
       </div>
+      <!-- action is set dynamically by JS to <dashboardPath>/login -->
       <form id="login-form" method="POST">
-        <!-- action is set dynamically by JS: <dashboardPath>/login -->
         <div id="login-error">⚠️ Invalid credentials. Try again.</div>
         <div>
           <label class="form-label" for="username">Username</label>
@@ -323,26 +403,31 @@
         <button type="submit" class="login-btn">🔓 Sign In</button>
       </form>
     </div>
-  </div><!-- /#login-panel -->
+  </div>
 
 
   <!-- ══════════════════════════════════════════
        DASHBOARD PANEL
-       Shown once authenticated (session cookie present
-       OR redirected back with ?auth=1 after login).
-       ══════════════════════════════════════════ -->
+  ══════════════════════════════════════════ -->
   <div id="dashboard-panel">
 
-    <!-- Top bar with title + logout -->
     <div id="dash-header">
       <div>
         <h1>💗 Phishing Game — Live Dashboard</h1>
-        <p>Real-time click counter monitoring</p>
+        <p>Real-time monitoring · All counters update instantly via WebSocket</p>
       </div>
-      <!-- logout form: POSTs to /<secret-path>/logout -->
-      <form id="logout-form" method="POST">
-        <button type="submit" id="logout-btn">Sign Out</button>
-      </form>
+      <div id="header-actions">
+        <!--
+          Reset button — opens a confirmation modal before zeroing counters.
+          The actual POST /api/reset is sent from the modal confirm button.
+        -->
+        <button id="reset-btn">🔄 Reset Counters</button>
+
+        <!-- Logout form posts to /<dashboardPath>/logout -->
+        <form id="logout-form" method="POST" style="display:inline;">
+          <button type="submit" id="logout-btn">Sign Out</button>
+        </form>
+      </div>
     </div>
 
     <div class="container">
@@ -356,30 +441,60 @@
       <!-- ── Counter cards ── -->
       <div class="cards-grid">
 
-        <!-- Total clicks — full width, most prominent -->
+        <!-- Active users — full width, top priority -->
+        <div class="stat-card card-full" id="card-active">
+          <div class="stat-icon">👥</div>
+          <div class="stat-value" id="val-active">0</div>
+          <div class="stat-label">Currently Active Users (live connections)</div>
+        </div>
+
+        <!-- Total clicks — full width -->
         <div class="stat-card card-full" id="card-total">
           <div class="stat-icon">🎯</div>
           <div class="stat-value" id="val-total">0</div>
-          <div class="stat-label">Total Clicks (All Events)</div>
+          <div class="stat-label">Total Clicks (All Events Combined)</div>
         </div>
 
-        <!-- Start button (got phished!) -->
+        <!-- Got phished -->
         <div class="stat-card" id="card-start">
           <div class="stat-icon">😱</div>
           <div class="stat-value" id="val-start">0</div>
-          <div class="stat-label">Got Phished<br>(Start Clicks)</div>
+          <div class="stat-label">Got Phished<br>(Clicked "Continue")</div>
         </div>
 
         <!-- Answer submits -->
         <div class="stat-card" id="card-answers">
           <div class="stat-icon">📝</div>
           <div class="stat-value" id="val-answers">0</div>
-          <div class="stat-label">Answer Submits</div>
+          <div class="stat-label">Answer Submits<br>(Quiz Clicks)</div>
         </div>
 
       </div>
 
-      <!-- Last updated timestamp -->
+      <!-- ── Session info ── -->
+      <section id="session-info">
+        <h2>📊 Session Info</h2>
+        <div class="session-rows">
+          <div class="session-row">
+            <span class="session-key">Counters reset at</span>
+            <span class="session-val" id="info-reset">—</span>
+          </div>
+          <div class="session-row">
+            <span class="session-key">First click (session start)</span>
+            <span class="session-val" id="info-first">No activity yet</span>
+          </div>
+          <div class="session-row">
+            <span class="session-key">Last click (most recent)</span>
+            <span class="session-val" id="info-last">No activity yet</span>
+          </div>
+          <div class="session-row">
+            <span class="session-key">Avg. clicks per phished user</span>
+            <span class="session-val" id="info-avg">—</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Last updated -->
       <p id="last-updated">Waiting for first event...</p>
 
       <!-- ── Live event feed ── -->
@@ -394,63 +509,62 @@
       </section>
 
     </div>
-  </div><!-- /#dashboard-panel -->
+  </div>
 
 
-  <!--
-    Socket.IO client library — loaded from the server itself
-    (automatically served by Socket.IO at /socket.io/socket.io.js)
-  -->
+  <!-- ── Reset confirmation modal ── -->
+  <div id="reset-confirm">
+    <div id="reset-modal">
+      <h2>⚠️ Reset All Counters?</h2>
+      <p>This will zero all click counts and session stats. This cannot be undone.</p>
+      <div class="modal-btns">
+        <button class="modal-btn-cancel" id="reset-cancel">Cancel</button>
+        <button class="modal-btn-confirm" id="reset-confirm-btn">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Socket.IO client (auto-served by the server) -->
   <script src="/socket.io/socket.io.js"></script>
 
   <script>
     /**
      * Admin Dashboard Script
      *
-     * Flow:
-     *  1. Detect auth state from URL query param (?auth=1) or cookie
-     *  2. Show login panel OR dashboard panel accordingly
-     *  3. If dashboard: connect Socket.IO, join admin room, listen for counter updates
-     *  4. Update counter cards in real-time
-     *  5. Append events to the live feed log
+     * Data received from server via Socket.IO "counters:update" event:
+     * {
+     *   counters: { startButtonClicks, answerSubmits, totalClicks },
+     *   activeUsers: number,
+     *   sessionStats: { firstClickAt, lastClickAt, resetAt }
+     * }
+     *
+     * The Reset button POSTs to /api/reset (requires session cookie).
+     * A confirmation modal prevents accidental resets.
      */
 
     "use strict";
 
-    // ── Determine the current secret path from window.location ──
-    // The dashboard is served at /<secret-path>, so we derive it
-    // from the current URL pathname.
+    // ── Derive dashboard path from current URL ────────────────
     const DASHBOARD_PATH = window.location.pathname;
 
-    // ── Set form action URLs dynamically ──
+    // ── Set form action URLs dynamically ─────────────────────
     document.getElementById("login-form").action  = DASHBOARD_PATH + "/login";
     document.getElementById("logout-form").action = DASHBOARD_PATH + "/logout";
 
-    // ── Show login error if redirected with ?error=1 ──
+    // ── Show login error if redirected with ?error=1 ─────────
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get("error") === "1") {
       document.getElementById("login-error").style.display = "block";
     }
 
-    /**
-     * isAuthenticated()
-     * Checks for the ?auth=1 param (set after successful login redirect)
-     * OR for the session cookie name (set by express-session).
-     * This is a client-side hint only — actual auth is enforced server-side.
-     */
+    // ── Check if authenticated ────────────────────────────────
     function isAuthenticated() {
-      // Check URL param (set right after login redirect)
       if (urlParams.get("auth") === "1") return true;
-      // Check for connect.sid cookie (express-session default)
       return document.cookie.includes("connect.sid");
     }
 
-    // ── Panel switching ──
-    if (isAuthenticated()) {
-      showDashboard();
-    } else {
-      // Already showing login panel by default (display:flex)
-    }
+    if (isAuthenticated()) showDashboard();
 
     function showDashboard() {
       document.getElementById("login-panel").style.display     = "none";
@@ -458,61 +572,61 @@
       initSocket();
     }
 
-    // ── Helper: format time as HH:MM:SS ──
+    // ── Time helpers ──────────────────────────────────────────
     function fmtTime(date) {
       return date.toTimeString().slice(0, 8);
     }
+    function fmtDateTime(isoStr) {
+      if (!isoStr) return "No activity yet";
+      const d = new Date(isoStr);
+      return d.toLocaleDateString() + " " + d.toTimeString().slice(0, 8);
+    }
 
-    // ── Helper: flash a card to indicate an update ──
+    // ── Flash a card when its value changes ──────────────────
     function flashCard(id) {
       const card = document.getElementById(id);
       card.classList.remove("updated");
-      // Force reflow so re-adding the class re-triggers the animation
       void card.offsetWidth;
       card.classList.add("updated");
       setTimeout(() => card.classList.remove("updated"), 600);
     }
 
-    // ── Helper: append to live feed log ──
+    // ── Append to live feed log ───────────────────────────────
     function appendFeed(message) {
       const log  = document.getElementById("feed-log");
+
+      // Remove placeholder if present
+      const first = log.querySelector(".feed-msg");
+      if (first && first.textContent === "Waiting for events...") {
+        log.removeChild(log.firstChild);
+      }
+
       const item = document.createElement("li");
       item.className = "feed-item";
       item.innerHTML =
         `<span class="feed-time">${fmtTime(new Date())}</span>` +
         `<span class="feed-msg">${message}</span>`;
 
-      // Remove placeholder item if it exists
-      const placeholder = log.querySelector(".feed-item");
-      if (placeholder && placeholder.querySelector(".feed-msg").textContent === "Waiting for events...") {
-        log.removeChild(placeholder);
-      }
-
-      // Prepend new items (newest first)
+      // Newest first
       log.insertBefore(item, log.firstChild);
 
-      // Cap the log at 50 items to avoid memory growth
-      while (log.children.length > 50) {
-        log.removeChild(log.lastChild);
-      }
+      // Cap at 60 entries
+      while (log.children.length > 60) log.removeChild(log.lastChild);
     }
 
-    // ── Socket.IO setup ──
+    // ── Socket.IO ─────────────────────────────────────────────
     function initSocket() {
       const socket = io({
-        // Reconnection settings — important for long admin sessions
-        reconnection          : true,
-        reconnectionDelay     : 1000,
-        reconnectionDelayMax  : 5000,
-        reconnectionAttempts  : Infinity,
+        reconnection         : true,
+        reconnectionDelay    : 1000,
+        reconnectionDelayMax : 5000,
+        reconnectionAttempts : Infinity,
       });
 
-      // ── Connection lifecycle events ──
       socket.on("connect", () => {
         setStatus("connected", "🟢 Connected — receiving live updates");
         appendFeed("Socket connected (ID: " + socket.id + ")");
-
-        // Authenticate to the admin room using the dashboard path as token
+        // Authenticate to the admin room
         socket.emit("admin:join", DASHBOARD_PATH);
       });
 
@@ -525,61 +639,121 @@
         setStatus("connecting", "🟡 Reconnecting...");
       });
 
-      // ── Counter update events ──
-      // Emitted by server whenever any player clicks a tracked button
-      socket.on("counters:update", (counters) => {
-        updateCounters(counters);
+      // ── Main data event ──
+      socket.on("counters:update", (payload) => {
+        updateDashboard(payload);
       });
     }
 
-    /**
-     * updateCounters(counters)
-     * Updates the displayed counter values and flashes the changed cards.
-     * @param {{ startButtonClicks: number, answerSubmits: number, totalClicks: number }} counters
-     */
-    const prevCounters = { startButtonClicks: 0, answerSubmits: 0, totalClicks: 0 };
+    // ── Previous values (for change detection) ───────────────
+    const prev = { startButtonClicks: 0, answerSubmits: 0, totalClicks: 0, activeUsers: 0 };
 
-    function updateCounters(counters) {
-      // Update DOM values
+    /**
+     * updateDashboard(payload)
+     * Updates all cards, session info, feed, and last-updated strip.
+     *
+     * @param {{
+     *   counters: { startButtonClicks, answerSubmits, totalClicks },
+     *   activeUsers: number,
+     *   sessionStats: { firstClickAt, lastClickAt, resetAt }
+     * }} payload
+     */
+    function updateDashboard(payload) {
+      const { counters, activeUsers, sessionStats } = payload;
+
+      // ── Update counter card values ──
       document.getElementById("val-total").textContent   = counters.totalClicks;
       document.getElementById("val-start").textContent   = counters.startButtonClicks;
       document.getElementById("val-answers").textContent = counters.answerSubmits;
+      document.getElementById("val-active").textContent  = activeUsers;
 
-      // Flash cards whose values changed
-      if (counters.totalClicks       !== prevCounters.totalClicks)       flashCard("card-total");
-      if (counters.startButtonClicks !== prevCounters.startButtonClicks) flashCard("card-start");
-      if (counters.answerSubmits     !== prevCounters.answerSubmits)     flashCard("card-answers");
+      // ── Flash changed cards ──
+      if (counters.totalClicks       !== prev.totalClicks)       flashCard("card-total");
+      if (counters.startButtonClicks !== prev.startButtonClicks) flashCard("card-start");
+      if (counters.answerSubmits     !== prev.answerSubmits)     flashCard("card-answers");
+      if (activeUsers                !== prev.activeUsers)       flashCard("card-active");
 
-      // Build feed message describing what changed
-      if (counters.startButtonClicks > prevCounters.startButtonClicks) {
-        appendFeed("😱 New player got phished! (Start clicks: " + counters.startButtonClicks + ")");
+      // ── Feed messages for counter changes ──
+      if (counters.startButtonClicks > prev.startButtonClicks) {
+        appendFeed(`😱 New player got phished! Total phished: ${counters.startButtonClicks}`);
       }
-      if (counters.answerSubmits > prevCounters.answerSubmits) {
-        const diff = counters.answerSubmits - prevCounters.answerSubmits;
-        appendFeed(`📝 ${diff} answer submit(s) — total: ${counters.answerSubmits}`);
+      if (counters.answerSubmits > prev.answerSubmits) {
+        const diff = counters.answerSubmits - prev.answerSubmits;
+        appendFeed(`📝 ${diff} answer submit(s) — total submits: ${counters.answerSubmits}`);
+      }
+      if (activeUsers !== prev.activeUsers) {
+        appendFeed(`👥 Active users changed: ${prev.activeUsers} → ${activeUsers}`);
+      }
+      // Detect reset (all counters dropped to 0)
+      if (
+        counters.totalClicks === 0 &&
+        prev.totalClicks > 0
+      ) {
+        appendFeed("🔄 Counters were RESET by admin");
       }
 
-      // Save as previous
-      Object.assign(prevCounters, counters);
+      // ── Save previous values ──
+      prev.startButtonClicks = counters.startButtonClicks;
+      prev.answerSubmits     = counters.answerSubmits;
+      prev.totalClicks       = counters.totalClicks;
+      prev.activeUsers       = activeUsers;
 
-      // Update last-updated timestamp
+      // ── Session info ──
+      document.getElementById("info-reset").textContent = fmtDateTime(sessionStats.resetAt);
+      document.getElementById("info-first").textContent = fmtDateTime(sessionStats.firstClickAt);
+      document.getElementById("info-last").textContent  = fmtDateTime(sessionStats.lastClickAt);
+
+      // Avg clicks per phished user
+      const avg = counters.startButtonClicks > 0
+        ? (counters.totalClicks / counters.startButtonClicks).toFixed(1)
+        : "—";
+      document.getElementById("info-avg").textContent = avg;
+
+      // ── Last updated strip ──
       document.getElementById("last-updated").textContent =
-        "Last updated: " + fmtTime(new Date()) +
-        " — Total: " + counters.totalClicks + " clicks";
+        `Last updated: ${fmtTime(new Date())} — ` +
+        `${activeUsers} active · ` +
+        `${counters.totalClicks} total clicks`;
     }
+
+    // ── Connection status indicator ───────────────────────────
+    function setStatus(state, text) {
+      document.getElementById("status-dot").className  = "status-dot " + state;
+      document.getElementById("status-text").textContent = text;
+    }
+
+    // ── Reset button — show confirmation modal ────────────────
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      document.getElementById("reset-confirm").classList.add("show");
+    });
+    document.getElementById("reset-cancel").addEventListener("click", () => {
+      document.getElementById("reset-confirm").classList.remove("show");
+    });
 
     /**
-     * setStatus(state, text)
-     * Updates the connection status indicator dot and text.
-     * @param {"connected"|"disconnected"|"connecting"} state
-     * @param {string} text
+     * Reset confirm — POSTs to /api/reset (admin-only endpoint).
+     * The server zeroes counters, updates sessionStats, and broadcasts
+     * the reset via Socket.IO so the dashboard updates instantly.
      */
-    function setStatus(state, text) {
-      const dot  = document.getElementById("status-dot");
-      const span = document.getElementById("status-text");
-      dot.className  = "status-dot " + state;
-      span.textContent = text;
-    }
+    document.getElementById("reset-confirm-btn").addEventListener("click", async () => {
+      document.getElementById("reset-confirm").classList.remove("show");
+      try {
+        const res = await fetch("/api/reset", { method: "POST" });
+        if (!res.ok) {
+          appendFeed("⚠️ Reset failed — are you still logged in?");
+        }
+        // Dashboard will update automatically via Socket.IO broadcast
+      } catch (e) {
+        appendFeed("⚠️ Reset request failed: " + e.message);
+      }
+    });
+
+    // Close modal on backdrop click
+    document.getElementById("reset-confirm").addEventListener("click", (e) => {
+      if (e.target === document.getElementById("reset-confirm")) {
+        document.getElementById("reset-confirm").classList.remove("show");
+      }
+    });
   </script>
 
 </body>
